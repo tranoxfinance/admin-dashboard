@@ -24,6 +24,7 @@ import {
   BellRing,
   Mail,
   Smartphone,
+  Gift,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";
@@ -164,6 +165,12 @@ function buildNavItems(dict: Dict): NavItem[] {
       label: dict.nav.appConfig,
       icon: Smartphone,
       roles: ["super_admin"],
+    },
+    {
+      href: "/referrals",
+      label: dict.nav.referrals,
+      icon: Gift,
+      roles: OPS_ROLES,
     },
     {
       href: "/treasury",
