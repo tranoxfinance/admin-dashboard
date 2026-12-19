@@ -32,6 +32,7 @@ import type {
   KoraApiLog,
   KycDocumentRow,
   Paginated,
+  ReferralSettings,
   ServiceName,
   ServiceStatusLevel,
   ServiceStatusRow,
@@ -931,4 +932,25 @@ export async function markAllAlertsReadAction(): Promise<MutationResult> {
   }
   revalidatePath("/alerts");
   return { ok: true };
+}
+
+export interface UpdateReferralSettingsResult extends MutationResult {
+  settings?: ReferralSettings;
+}
+
+export async function updateReferralSettingsAction(changes: {
+  enabled?: boolean;
+  rewardNgn?: string;
+  rewardXof?: string;
+}): Promise<UpdateReferralSettingsResult> {
+  try {
+    const settings = await adminApi<ReferralSettings>(
+      "/admin/referrals/settings",
+      { method: "PATCH", body: JSON.stringify(changes) },
+    );
+    revalidatePath("/referrals");
+    return { ok: true, settings };
+  } catch (error) {
+    return { ok: false, error: describeError(error) };
+  }
 }
