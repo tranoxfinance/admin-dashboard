@@ -719,3 +719,30 @@ export interface AdminAlertView {
   hours: number;
   attempt: number;
 }
+
+export type ReferralStatus = "pending" | "qualified" | "rewarded";
+
+export interface ReferralPerson {
+  id: string;
+  name: string;
+  country: string;
+}
+
+export interface ReferralRow {
+  id: string;
+  status: ReferralStatus;
+  createdAt: string;
+  qualifiedAt: string | null;
+  rewardedAt: string | null;
+  rewardCurrency: string | null;
+  rewardAmount: string | null;
+  referrer: ReferralPerson | null;
+  referred: ReferralPerson | null;
+}
+
+export interface ReferralSettings {
+  enabled: boolean;
+  rewardNgn: string;
+  rewardXof: string;
+  updatedAt: string;
+}
