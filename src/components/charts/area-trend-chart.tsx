@@ -1,5 +1,6 @@
 "use client";
 
+import { CALENDAR_DAY_TIME_ZONE } from "@/lib/format";
 import {
   Area,
   AreaChart,
@@ -23,6 +24,7 @@ export interface TrendPoint {
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
+    timeZone: CALENDAR_DAY_TIME_ZONE,
     month: "short",
     day: "numeric",
   });

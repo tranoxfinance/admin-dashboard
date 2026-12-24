@@ -1,5 +1,6 @@
 "use client";
 
+import { CALENDAR_DAY_TIME_ZONE } from "@/lib/format";
 import { fillDailyGaps } from "@/lib/date-range";
 import {
   Bar,
@@ -21,6 +22,7 @@ import { useMounted } from "@/lib/use-mounted";
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
+    timeZone: CALENDAR_DAY_TIME_ZONE,
     month: "short",
     day: "numeric",
   });
