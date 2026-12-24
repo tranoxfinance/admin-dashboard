@@ -1233,6 +1233,11 @@ export const en = {
     statusRewarded: "Reward paid",
   },
   auth: {
+    consoleEyebrow: "Tranox operations",
+    consoleTitle: "Every transfer between Abidjan and Lagos, in one place",
+    consoleDescription:
+      "Manage customers, follow transfers and review compliance from a single console.",
+    consoleFooter: (year: number) => `© ${year} Tranox. Internal use only.`,
     signInTitle: "Sign in",
     signInDescription: "Enter your admin credentials to continue",
     email: "Email",
