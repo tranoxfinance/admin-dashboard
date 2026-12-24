@@ -16,6 +16,7 @@ import type { ActivityStats } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { CHART_CHROME, STATUS_COLORS } from "@/lib/chart-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 function buildStatusGroups(dict: Dict) {
   return [
@@ -123,7 +124,7 @@ export function ActivityStatusChart({
   }
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={CHART_HEIGHT.lg}>
       <BarChart
         data={data}
         margin={{ top: 8, right: 16, left: 0, bottom: 0 }}

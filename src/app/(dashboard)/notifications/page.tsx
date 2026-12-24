@@ -7,7 +7,7 @@ import { BroadcastComposer } from "./broadcast-composer";
 import { NotificationsHistoryTable } from "./notifications-history-table";
 import { PageHeader } from "@/components/page-header";
 import { ServerPagination } from "@/components/server-pagination";
-import { PAGE_SIZE } from "@/lib/pagination";
+import { PAGE_SIZE, parsePage } from "@/lib/pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default async function NotificationsPage({
@@ -16,7 +16,7 @@ export default async function NotificationsPage({
   searchParams: Promise<{ page?: string; tab?: string }>;
 }) {
   const params = await searchParams;
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const page = parsePage(params.page);
   const dict = await getDict();
   const session = await getSession();
   if (
@@ -32,7 +32,6 @@ export default async function NotificationsPage({
     total: number;
     page: number;
   }>(`/admin/notifications?page=${page}&limit=${PAGE_SIZE}`);
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const showHistory = !canManage || params.tab === "history";
 
   return (
@@ -63,7 +62,7 @@ export default async function NotificationsPage({
           <ServerPagination
             dict={dict}
             page={page}
-            pageCount={pageCount}
+            total={total}
             hrefFor={(target) => `/notifications?tab=history&page=${target}`}
           />
         </TabsContent>

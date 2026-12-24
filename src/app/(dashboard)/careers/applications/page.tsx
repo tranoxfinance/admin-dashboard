@@ -5,6 +5,7 @@ import { getDict } from "@/lib/i18n/server";
 import type { JobApplicationRow, JobOpeningRow, Paginated } from "@/lib/types";
 import { ApplicationsTable } from "./applications-table";
 import { PageHeader } from "@/components/page-header";
+import { MAX_PAGE_SIZE, paginationQuery } from "@/lib/pagination";
 
 export default async function ApplicationsPage({
   searchParams,
@@ -19,7 +20,7 @@ export default async function ApplicationsPage({
   const canManage = role === "super_admin" || role === "hr";
   const params = await searchParams;
   const dict = await getDict();
-  const query = new URLSearchParams({ page: "1", limit: "50" });
+  const query = paginationQuery(1, MAX_PAGE_SIZE);
   if (params.jobId) query.set("jobId", params.jobId);
   if (params.status) query.set("status", params.status);
 
@@ -27,7 +28,7 @@ export default async function ApplicationsPage({
     adminApi<Paginated<JobApplicationRow>>(
       `/admin/careers/applications?${query.toString()}`,
     ),
-    adminApi<Paginated<JobOpeningRow>>("/admin/careers/jobs?page=1&limit=50"),
+    adminApi<Paginated<JobOpeningRow>>(`/admin/careers/jobs?${paginationQuery(1, MAX_PAGE_SIZE).toString()}`),
   ]);
 
   return (

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { adminApi } from "@/lib/admin-api";
 import { getSession } from "@/lib/admin-session";
 import { getDict } from "@/lib/i18n/server";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { formatCurrency, formatDate, shortId } from "@/lib/format";
 import type { TreasuryPosition } from "@/lib/types";
 import { InsightCard } from "@/components/insight-card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +16,10 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
+import {
+  CoverageMeter,
+  coveragePercent,
+} from "@/components/charts/coverage-meter";
 
 export default async function TreasuryPage() {
   const dict = await getDict();
@@ -77,7 +81,15 @@ export default async function TreasuryPage() {
                 </Badge>
               }
             >
-              <dl className="flex flex-col gap-2 text-sm">
+              <CoverageMeter
+                label={t.coverage}
+                percent={coveragePercent(
+                  Number(row.koraTotal),
+                  Number(row.expected),
+                )}
+                healthy={!short}
+              />
+              <dl className="mt-4 flex flex-col gap-2 text-sm">
                 {rows.map(([label, value, strong]) => (
                   <div
                     key={label}
@@ -134,7 +146,7 @@ export default async function TreasuryPage() {
                     {formatCurrency(lot.amount, lot.currency)}
                   </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">
-                    {lot.sourceTransactionId?.slice(0, 8) ?? "—"}
+                    {shortId(lot.sourceTransactionId)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(lot.createdAt, dict.common.dateLocale)}

@@ -3,15 +3,21 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { AdminUserRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
+import { USER_STATUS_KEYS, userStatusLabel } from "@/lib/user-status";
 import { useDict } from "@/components/i18n-provider";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
+import { TableSearch } from "@/components/table-search";
+import { ALL_FILTER, UrlFilterSelect } from "@/components/url-filter-select";
+import { UserStatusBadge } from "@/components/user-status-badge";
 import { UserNotifyDialog } from "./user-notify-dialog";
 import { UserRestrictDialog } from "./user-restrict-dialog";
 import { UserStatusToggle } from "./user-status-toggle";
+
+const KYC_TIERS = [0, 1, 2];
 
 function buildColumns(
   dict: Dict,
@@ -19,123 +25,68 @@ function buildColumns(
 ): ColumnDef<AdminUserRow>[] {
   const columns: ColumnDef<AdminUserRow>[] = [
     {
-      id: "name",
-      header: dict.users.colName,
-      accessorFn: (row) =>
-        [row.firstName, row.lastName].filter(Boolean).join(" "),
+      id: "customer",
+      header: dict.users.colCustomer,
       cell: ({ row }) => {
-        const name = [row.original.firstName, row.original.lastName]
-          .filter(Boolean)
-          .join(" ");
+        const user = row.original;
+        const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
         return (
-          <Link
-            href={`/users/${row.original.id}`}
-            className="font-medium text-primary hover:underline"
-          >
-            {name || row.original.phone}
-          </Link>
+          <div className="flex min-w-0 flex-col">
+            <Link
+              href={`/users/${user.id}`}
+              className="truncate font-medium text-primary hover:underline"
+            >
+              {name || user.phone}
+            </Link>
+            <span className="truncate text-xs text-muted-foreground">
+              {[user.phone, user.email].filter(Boolean).join(" · ")}
+            </span>
+          </div>
         );
       },
     },
     {
-      accessorKey: "phone",
-      header: dict.users.colPhone,
-      cell: ({ row }) => (
-        <span className="font-medium">{row.original.phone}</span>
-      ),
-    },
-    {
-      accessorKey: "email",
-      header: dict.users.colEmail,
-      cell: ({ row }) => row.original.email ?? "—",
-    },
-    {
-      accessorKey: "country",
+      id: "country",
       header: dict.users.colCountry,
+      cell: ({ row }) =>
+        dict.markets[row.original.country] ?? row.original.country,
     },
     {
-      accessorKey: "kycTier",
+      id: "kycTier",
       header: dict.users.colKycTier,
-      cell: ({ row }) => dict.users.tier(row.original.kycTier),
+      cell: ({ row }) => (
+        <Badge variant="outline">{dict.users.tier(row.original.kycTier)}</Badge>
+      ),
     },
     {
       id: "status",
       header: dict.common.status,
-      accessorFn: (row) =>
-        row.restrictionLevel === "suspended"
-          ? dict.users.statusSuspended
-          : row.restrictionLevel === "restricted"
-            ? dict.users.statusRestricted
-            : row.isLocked
-              ? dict.users.statusLocked
-              : row.isActive
-                ? dict.users.statusActive
-                : row.closedAt
-                  ? dict.users.statusClosed
-                  : dict.users.statusInactive,
       cell: ({ row }) => {
         const user = row.original;
-        if (user.restrictionLevel === "suspended") {
-          return (
-            <Badge variant="destructive">{dict.users.statusSuspended}</Badge>
-          );
-        }
-        if (user.restrictionLevel === "restricted") {
-          return (
-            <Badge variant="warning">
-              {dict.users.statusRestricted}
-            </Badge>
-          );
-        }
-        if (user.isLocked) {
-          return <Badge variant="destructive">{dict.users.statusLocked}</Badge>;
-        }
-        if (user.isActive) {
-          return (
-            <Badge variant="success">
-              {dict.users.statusActive}
-            </Badge>
-          );
-        }
-        if (user.closedAt) {
-          return (
-            <div className="flex flex-col gap-0.5">
-              <Badge variant="outline">{dict.users.statusClosed}</Badge>
-              {user.retentionPurgeAt ? (
-                <span className="text-xs text-muted-foreground">
-                  {dict.users.retainedUntil(
-                    formatDate(user.retentionPurgeAt, dict.common.dateLocale),
-                  )}
-                </span>
-              ) : null}
-            </div>
-          );
-        }
-        return <Badge variant="outline">{dict.users.statusInactive}</Badge>;
+        return (
+          <div className="flex flex-col gap-0.5">
+            <UserStatusBadge dict={dict} user={user} />
+            {user.closedAt && user.retentionPurgeAt ? (
+              <span className="text-xs text-muted-foreground">
+                {dict.users.retainedUntil(
+                  formatDate(user.retentionPurgeAt, dict.common.dateLocale),
+                )}
+              </span>
+            ) : null}
+          </div>
+        );
       },
     },
     {
-      accessorKey: "gender",
-      header: dict.users.colGender,
-      cell: ({ row }) => {
-        const gender = row.original.gender;
-        if (gender === "male") return dict.users.genderMale;
-        if (gender === "female") return dict.users.genderFemale;
-        return "—";
-      },
-    },
-    {
-      accessorKey: "dateOfBirth",
-      header: dict.users.colDob,
-      cell: ({ row }) =>
-        row.original.dateOfBirth
-          ? formatDate(row.original.dateOfBirth, dict.common.dateLocale)
-          : "—",
-    },
-    {
-      accessorKey: "createdAt",
+      id: "createdAt",
       header: dict.users.colJoined,
-      cell: ({ row }) => formatDate(row.original.createdAt, dict.common.dateLocale),
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {row.original.createdAt
+            ? formatDate(row.original.createdAt, dict.common.dateLocale)
+            : EMPTY_VALUE}
+        </span>
+      ),
     },
   ];
   if (canManage) {
@@ -162,9 +113,11 @@ function buildColumns(
 export function UsersTable({
   data,
   canManage,
+  filtered,
 }: {
   data: AdminUserRow[];
   canManage: boolean;
+  filtered: boolean;
 }) {
   const dict = useDict();
   const columns = useMemo(() => buildColumns(dict, canManage), [dict, canManage]);
@@ -172,8 +125,35 @@ export function UsersTable({
     <DataTable
       columns={columns}
       data={data}
-      searchPlaceholder={dict.users.search}
-      emptyMessage={dict.users.empty}
+      serverPaged
+      emptyMessage={filtered ? dict.users.emptyFiltered : dict.users.empty}
+      toolbar={
+        <>
+          <TableSearch placeholder={dict.users.search} />
+          <UrlFilterSelect
+            paramName="tier"
+            label={dict.users.colKycTier}
+            options={[
+              { value: ALL_FILTER, label: dict.users.allTiers },
+              ...KYC_TIERS.map((tier) => ({
+                value: String(tier),
+                label: dict.users.tier(tier),
+              })),
+            ]}
+          />
+          <UrlFilterSelect
+            paramName="status"
+            label={dict.common.status}
+            options={[
+              { value: ALL_FILTER, label: dict.common.allStatuses },
+              ...USER_STATUS_KEYS.map((key) => ({
+                value: key,
+                label: userStatusLabel(dict, key),
+              })),
+            ]}
+          />
+        </>
+      }
     />
   );
 }

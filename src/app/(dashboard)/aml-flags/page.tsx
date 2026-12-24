@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AmlFlagsTable } from "./aml-flags-table";
 import { CHART_COLORS } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
+import { TOP_BREAKDOWN_ITEMS } from "@/lib/pagination";
 
 export default async function AmlFlagsPage() {
   const dict = await getDict();
@@ -65,7 +66,7 @@ export default async function AmlFlagsPage() {
   const reasonItems = [...reasonCounts.entries()]
     .map(([label, value]) => ({ label, value }))
     .sort((a, b) => b.value - a.value)
-    .slice(0, 6);
+    .slice(0, TOP_BREAKDOWN_ITEMS);
 
   return (
     <div className="flex flex-col gap-6">

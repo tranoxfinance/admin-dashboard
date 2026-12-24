@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpRight } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
 import type { ArticleRow, ArticleStatus } from "@/lib/types";
@@ -76,7 +76,7 @@ function buildColumns(dict: Dict): ColumnDef<ArticleRow>[] {
       cell: ({ row }) =>
         row.original.publishedAt
           ? formatDate(row.original.publishedAt, dict.common.dateLocale)
-          : "—",
+          : EMPTY_VALUE,
     },
     {
       accessorKey: "updatedAt",

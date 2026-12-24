@@ -39,6 +39,14 @@ export const fr: Dict = {
     close: "Fermer",
     apply: "Appliquer",
     dateRangeTo: "au",
+    pagination: "Pagination",
+    showingRange: (start: string, end: string, total: string) =>
+      `${start} à ${end} sur ${total}`,
+    goToPage: (page: number) => `Aller à la page ${page}`,
+    filters: "Filtres",
+    clearFilters: "Effacer les filtres",
+    clearSearch: "Effacer la recherche",
+    allStatuses: "Tous les statuts",
   },
   errors: {
     CAMPAIGN_CONTENT_MISSING: "Rédigez au moins une version avant l'envoi.",
@@ -201,6 +209,9 @@ export const fr: Dict = {
       1: "Niveau 1 — Basique",
       2: "Niveau 2 — Complet",
     } as Record<number, string>,
+    colCustomer: "Client",
+    allTiers: "Tous les niveaux KYC",
+    emptyFiltered: "Aucun utilisateur ne correspond à ces filtres.",
     colName: "Nom",
     colPhone: "Téléphone",
     colEmail: "Email",
@@ -224,7 +235,7 @@ export const fr: Dict = {
     restrict: "Restreindre",
     userActivated: "Utilisateur activé",
     userDeactivated: "Utilisateur désactivé",
-    search: "Rechercher par nom, téléphone, email, pays…",
+    search: "Rechercher par nom, téléphone ou email…",
     empty: "Aucun utilisateur trouvé.",
     restrictDialog: {
       title: "Restreindre ce compte ?",
@@ -452,6 +463,7 @@ export const fr: Dict = {
     filterAllTypes: "Tous les types",
     filterAllStatuses: "Tous les statuts",
     filterReset: "Réinitialiser",
+    emptyFiltered: "Aucune transaction ne correspond à ces filtres.",
   },
   support: {
     title: "Support",
@@ -516,6 +528,7 @@ export const fr: Dict = {
     closeError: "Impossible de fermer la conversation",
   },
   treasury: {
+    coverage: "Solde Kora par rapport à ce que nous devons",
     title: "Trésorerie",
     subtitle: (at: string) =>
       `Ce que Kora détient face à ce que Tranox doit aux clients · ${at}`,

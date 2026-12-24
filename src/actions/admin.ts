@@ -1,5 +1,6 @@
 "use server";
 
+import { paginationQuery } from "@/lib/pagination";
 import { revalidatePath } from "next/cache";
 import { adminApi, adminApiForm, AdminApiError } from "@/lib/admin-api";
 import type {
@@ -228,9 +229,11 @@ export async function getUserTransactionsAction(
     status?: string;
     dateFrom?: string;
     dateTo?: string;
+    page?: number;
   },
 ): Promise<UserTransactionsResult> {
-  const query = new URLSearchParams({ page: "1", limit: "50", userId });
+  const query = paginationQuery(filters.page ?? 1);
+  query.set("userId", userId);
   if (filters.type) query.set("type", filters.type);
   if (filters.status) query.set("status", filters.status);
   if (filters.dateFrom) query.set("dateFrom", filters.dateFrom);

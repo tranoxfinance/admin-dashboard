@@ -4,7 +4,7 @@ import { useMemo, useTransition } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { updateJobAction } from "@/actions/admin";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import { describeApiError } from "@/lib/i18n";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -108,7 +108,7 @@ function buildColumns(dict: Dict, canManage: boolean): ColumnDef<JobOpeningRow>[
       cell: ({ row }) =>
         row.original.publishedAt
           ? formatDate(row.original.publishedAt, dict.common.dateLocale)
-          : "—",
+          : EMPTY_VALUE,
     },
   ];
   if (canManage) {

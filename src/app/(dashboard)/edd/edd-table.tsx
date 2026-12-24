@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Eye } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
 import type { EddStatus, EddSubmissionRow } from "@/lib/types";
@@ -83,7 +83,7 @@ function buildColumns(
       header: dict.edd.colUser,
       cell: ({ row }) => (
         <div className="flex flex-col">
-          <span className="font-medium">{row.original.userName ?? "—"}</span>
+          <span className="font-medium">{row.original.userName ?? EMPTY_VALUE}</span>
           <span className="text-xs text-muted-foreground">
             {row.original.userPhone} · {row.original.occupation}
           </span>

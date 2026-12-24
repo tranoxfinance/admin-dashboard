@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate, summarizeUserAgent } from "@/lib/format";
+import { EMPTY_VALUE, formatDate, shortId, summarizeUserAgent } from "@/lib/format";
 import type { AdminLogRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -14,7 +14,7 @@ function buildColumns(dict: Dict): ColumnDef<AdminLogRow>[] {
       accessorKey: "adminEmail",
       header: dict.adminLogs.colAdmin,
       cell: ({ row }) => (
-        <span className="font-medium">{row.original.adminEmail ?? "—"}</span>
+        <span className="font-medium">{row.original.adminEmail ?? EMPTY_VALUE}</span>
       ),
     },
     {
@@ -28,8 +28,8 @@ function buildColumns(dict: Dict): ColumnDef<AdminLogRow>[] {
         `${row.entityType ?? ""} ${row.entityId ?? ""}`.trim(),
       cell: ({ row }) => (
         <span className="text-muted-foreground">
-          {row.original.entityType ?? "—"}
-          {row.original.entityId ? ` · ${row.original.entityId.slice(0, 8)}` : ""}
+          {row.original.entityType ?? EMPTY_VALUE}
+          {row.original.entityId ? ` · ${shortId(row.original.entityId)}` : ""}
         </span>
       ),
     },
@@ -38,7 +38,7 @@ function buildColumns(dict: Dict): ColumnDef<AdminLogRow>[] {
       header: dict.adminLogs.colIp,
       cell: ({ row }) => (
         <span className="font-mono text-xs text-muted-foreground">
-          {row.original.ipAddress ?? "—"}
+          {row.original.ipAddress ?? EMPTY_VALUE}
         </span>
       ),
     },
@@ -51,7 +51,7 @@ function buildColumns(dict: Dict): ColumnDef<AdminLogRow>[] {
           className="text-muted-foreground"
           title={row.original.userAgent ?? undefined}
         >
-          {summarizeUserAgent(row.original.userAgent) ?? "—"}
+          {summarizeUserAgent(row.original.userAgent) ?? EMPTY_VALUE}
         </span>
       ),
     },
@@ -64,7 +64,13 @@ function buildColumns(dict: Dict): ColumnDef<AdminLogRow>[] {
   ];
 }
 
-export function AdminLogsTable({ data }: { data: AdminLogRow[] }) {
+export function AdminLogsTable({
+  data,
+  serverPaged = false,
+}: {
+  data: AdminLogRow[];
+  serverPaged?: boolean;
+}) {
   const dict = useDict();
   const columns = useMemo(() => buildColumns(dict), [dict]);
   return (
@@ -73,6 +79,7 @@ export function AdminLogsTable({ data }: { data: AdminLogRow[] }) {
       data={data}
       searchPlaceholder={dict.adminLogs.search}
       emptyMessage={dict.adminLogs.empty}
+      serverPaged={serverPaged}
     />
   );
 }

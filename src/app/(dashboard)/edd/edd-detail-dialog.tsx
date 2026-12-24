@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Download, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { decideEddAction, getEddAction } from "@/actions/admin";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import { describeApiError } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
 import type { EddSubmissionRow } from "@/lib/types";
@@ -100,22 +100,22 @@ export function EddDetailDialog({
 
         <div className="flex flex-col gap-3 text-sm">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label={t.fieldPhone} value={current.userPhone ?? "—"} />
-            <Field label={t.fieldEmail} value={current.userEmail ?? "—"} />
+            <Field label={t.fieldPhone} value={current.userPhone ?? EMPTY_VALUE} />
+            <Field label={t.fieldEmail} value={current.userEmail ?? EMPTY_VALUE} />
             <Field
               label={t.fieldCountry}
               value={
                 current.userCountry
                   ? (dict.markets[current.userCountry] ?? current.userCountry)
-                  : "—"
+                  : EMPTY_VALUE
               }
             />
             <Field
               label={t.fieldTier}
-              value={current.kycTier === null ? "—" : String(current.kycTier)}
+              value={current.kycTier === null ? EMPTY_VALUE : String(current.kycTier)}
             />
             <Field label={t.fieldOccupation} value={current.occupation} />
-            <Field label={t.fieldEmployer} value={current.employer ?? "—"} />
+            <Field label={t.fieldEmployer} value={current.employer ?? EMPTY_VALUE} />
             <Field
               label={t.colSource}
               value={t.sources[current.sourceOfFunds] ?? current.sourceOfFunds}

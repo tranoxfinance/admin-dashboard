@@ -11,6 +11,7 @@ import { JobsTable } from "./jobs-table";
 import { JobDialog } from "./job-dialog";
 import { CHART_COLORS } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
+import { MAX_PAGE_SIZE, paginationQuery } from "@/lib/pagination";
 
 export default async function CareersPage() {
   const session = await getSession();
@@ -21,9 +22,9 @@ export default async function CareersPage() {
   const canManage = role === "super_admin" || role === "hr";
   const dict = await getDict();
   const [jobsPage, applicationsPage] = await Promise.all([
-    adminApi<Paginated<JobOpeningRow>>("/admin/careers/jobs?page=1&limit=50"),
+    adminApi<Paginated<JobOpeningRow>>(`/admin/careers/jobs?${paginationQuery(1, MAX_PAGE_SIZE).toString()}`),
     adminApi<Paginated<JobApplicationRow>>(
-      "/admin/careers/applications?page=1&limit=50",
+      `/admin/careers/applications?${paginationQuery(1, MAX_PAGE_SIZE).toString()}`,
     ),
   ]);
   const jobs = jobsPage.items;

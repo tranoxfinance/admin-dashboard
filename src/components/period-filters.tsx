@@ -57,7 +57,7 @@ export function PeriodFilters({ period }: { period: string }) {
           type="date"
           value={from}
           onChange={(event) => setFrom(event.target.value)}
-          className="h-8 w-[9.5rem]"
+          className="h-8 w-date-field"
         />
         <span className="text-sm text-muted-foreground">
           {dict.common.dateRangeTo}
@@ -66,7 +66,7 @@ export function PeriodFilters({ period }: { period: string }) {
           type="date"
           value={to}
           onChange={(event) => setTo(event.target.value)}
-          className="h-8 w-[9.5rem]"
+          className="h-8 w-date-field"
         />
         <Button size="sm" onClick={applyCustomRange}>
           {dict.common.apply}

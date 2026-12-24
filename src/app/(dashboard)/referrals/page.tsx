@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { adminApi } from "@/lib/admin-api";
 import { getSession } from "@/lib/admin-session";
 import { getDict } from "@/lib/i18n/server";
-import { PAGE_SIZE } from "@/lib/pagination";
+import { PAGE_SIZE, parsePage } from "@/lib/pagination";
 import type { Paginated, ReferralRow, ReferralSettings } from "@/lib/types";
 import { PageHeader } from "@/components/page-header";
 import { ServerPagination } from "@/components/server-pagination";
@@ -21,7 +21,7 @@ export default async function ReferralsPage({
     redirect("/");
   }
   const params = await searchParams;
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const page = parsePage(params.page);
   const dict = await getDict();
   const [settings, { items, total }] = await Promise.all([
     adminApi<ReferralSettings>("/admin/referrals/settings"),
@@ -29,7 +29,6 @@ export default async function ReferralsPage({
       `/admin/referrals?page=${page}&limit=${PAGE_SIZE}`,
     ),
   ]);
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="flex flex-col gap-6">
@@ -47,7 +46,7 @@ export default async function ReferralsPage({
           <ServerPagination
             dict={dict}
             page={page}
-            pageCount={pageCount}
+            total={total}
             hrefFor={(target) => `/referrals?page=${target}`}
           />
         </CardContent>

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from "lucide-react";
-import { formatCurrency, formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatCurrency, formatDate } from "@/lib/format";
 import type { ActivityItem, RiskLevel } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -15,15 +15,47 @@ import { ReverseTransactionButton } from "./reverse-transaction-button";
 
 const STATUS_VARIANT: Record<
   string,
-  "secondary" | "destructive" | "outline"
+  "success" | "warning" | "info" | "destructive" | "outline"
 > = {
-  completed: "secondary",
+  completed: "success",
   failed: "destructive",
-  reversed: "destructive",
-  pending: "outline",
-  processing: "outline",
-  on_hold: "outline",
+  reversed: "outline",
+  pending: "info",
+  processing: "info",
+  on_hold: "warning",
 };
+
+export const ACTIVITY_TYPES = ["transfer", "topup", "withdrawal"] as const;
+export const ACTIVITY_STATUSES = [
+  "completed",
+  "pending",
+  "processing",
+  "on_hold",
+  "failed",
+  "reversed",
+] as const;
+
+export function activityTypeOptions(dict: Dict) {
+  const labels: Record<(typeof ACTIVITY_TYPES)[number], string> = {
+    transfer: dict.transactions.typeTransfer,
+    topup: dict.transactions.typeDeposit,
+    withdrawal: dict.transactions.typeWithdrawal,
+  };
+  return ACTIVITY_TYPES.map((value) => ({ value, label: labels[value] }));
+}
+
+export function activityStatusOptions(dict: Dict) {
+  const t = dict.transactions;
+  const labels: Record<(typeof ACTIVITY_STATUSES)[number], string> = {
+    completed: t.statusCompleted,
+    pending: t.statusPending,
+    processing: t.statusProcessing,
+    on_hold: t.statusOnHold,
+    failed: t.statusFailed,
+    reversed: t.statusReversed,
+  };
+  return ACTIVITY_STATUSES.map((value) => ({ value, label: labels[value] }));
+}
 
 const RISK_VARIANT: Record<RiskLevel, "secondary" | "destructive" | "outline"> = {
   low: "secondary",
@@ -139,7 +171,7 @@ function buildColumns(
       cell: ({ row }) => {
         const level = row.original.riskLevel;
         if (!level) {
-          return "—";
+          return EMPTY_VALUE;
         }
         return (
           <Badge variant={RISK_VARIANT[level]}>{riskLabel(dict, level)}</Badge>
@@ -178,10 +210,14 @@ export function ActivityTable({
   data,
   canManage,
   emptyMessage,
+  serverPaged = false,
+  toolbar,
 }: {
   data: ActivityItem[];
   canManage: boolean;
   emptyMessage?: string;
+  serverPaged?: boolean;
+  toolbar?: React.ReactNode;
 }) {
   const dict = useDict();
   const columns = useMemo(
@@ -194,6 +230,8 @@ export function ActivityTable({
       data={data}
       searchPlaceholder={dict.transactions.search}
       emptyMessage={emptyMessage ?? dict.transactions.empty}
+      serverPaged={serverPaged}
+      toolbar={toolbar}
     />
   );
 }

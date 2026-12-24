@@ -5,6 +5,7 @@ import { useDict } from "@/components/i18n-provider";
 import type { RevenueDailyPoint } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
 import { CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 const CURRENCY_COLORS: Record<string, string> = {
   NGN: CHART_COLORS.blue,
@@ -50,7 +51,7 @@ export function VolumeTrendChart({ data }: { data: RevenueDailyPoint[] }) {
               data={points}
               seriesLabel={dict.overview.volumeIn(currency)}
               color={color}
-              height={200}
+              height={CHART_HEIGHT.sm}
               formatValue={(value) => formatCurrency(String(value), currency)}
               formatTick={compactNumber}
             />

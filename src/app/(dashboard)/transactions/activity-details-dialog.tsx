@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { getKoraLogsAction } from "@/actions/admin";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { ActivityItem, KoraApiLog } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -62,7 +62,7 @@ function KoraCall({ log, dict }: { log: KoraApiLog; dict: Dict }) {
     <div className="flex flex-col gap-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={ok ? "secondary" : "destructive"}>
-          {log.responseStatus ?? "—"}
+          {log.responseStatus ?? EMPTY_VALUE}
         </Badge>
         <span className="font-mono text-xs">
           {log.method.toUpperCase()} {log.path}

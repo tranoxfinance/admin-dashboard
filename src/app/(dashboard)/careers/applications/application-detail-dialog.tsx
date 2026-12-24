@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { CalendarClock, Download, UserRoundX } from "lucide-react";
 import { toast } from "sonner";
 import { decideApplicationAction, getApplicationAction } from "@/actions/admin";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import { describeApiError } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
 import type { JobApplicationRow } from "@/lib/types";
@@ -115,7 +115,7 @@ export function ApplicationDetailDialog({
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{t.fieldPhone}</p>
-              <p>{current.phone ?? "—"}</p>
+              <p>{current.phone ?? EMPTY_VALUE}</p>
             </div>
             <div>
               <p className="text-xs text-muted-foreground">{t.colApplied}</p>
@@ -133,7 +133,7 @@ export function ApplicationDetailDialog({
                   {current.linkedinUrl}
                 </a>
               ) : (
-                <p>—</p>
+                <p>{EMPTY_VALUE}</p>
               )}
             </div>
           </div>

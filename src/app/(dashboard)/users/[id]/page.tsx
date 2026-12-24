@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { adminApi, AdminApiError } from "@/lib/admin-api";
 import { getSession } from "@/lib/admin-session";
-import { formatDate, formatVolumeSummary } from "@/lib/format";
+import { EMPTY_VALUE, formatDate, formatVolumeSummary } from "@/lib/format";
 import { getDict } from "@/lib/i18n/server";
 import type { Dict } from "@/lib/i18n";
 import type {
@@ -33,6 +33,8 @@ import { UserStatusToggle } from "../user-status-toggle";
 import { UserDevicesPanel } from "./user-devices-panel";
 import { UserKycPanel } from "./user-kyc-panel";
 import { UserTransactionsPanel } from "./user-transactions-panel";
+import { UserStatusBadge } from "@/components/user-status-badge";
+import { RECENT_AUDIT_LOGS_LIMIT, paginationQuery } from "@/lib/pagination";
 import { CHART_COLORS } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
 
@@ -67,12 +69,12 @@ export default async function UserProfilePage({
       adminApi<KnownDeviceRow[]>(`/admin/users/${id}/devices`),
       canViewFinancials
         ? adminApi<Paginated<ActivityItem>>(
-            `/admin/transactions?page=1&limit=50&userId=${id}`,
+            `/admin/transactions?${paginationQuery(1).toString()}&userId=${id}`,
           )
         : Promise.resolve(null),
       canViewFinancials
         ? adminApi<Paginated<AuditLog>>(
-            `/admin/audit-logs?page=1&limit=20&userId=${id}`,
+            `/admin/audit-logs?${paginationQuery(1, RECENT_AUDIT_LOGS_LIMIT).toString()}&userId=${id}`,
           )
         : Promise.resolve(null),
     ]);
@@ -112,21 +114,7 @@ export default async function UserProfilePage({
             }
           />
           <div className="flex flex-wrap items-center gap-2">
-            {profile.restrictionLevel === "suspended" ? (
-              <Badge variant="destructive">{dict.users.statusSuspended}</Badge>
-            ) : profile.restrictionLevel === "restricted" ? (
-              <Badge variant="warning">{dict.users.statusRestricted}</Badge>
-            ) : profile.isLocked ? (
-              <Badge variant="destructive">{dict.users.statusLocked}</Badge>
-            ) : profile.isActive ? (
-              <Badge variant="success">
-                {dict.users.statusActive}
-              </Badge>
-            ) : profile.closedAt ? (
-              <Badge variant="outline">{dict.users.statusClosed}</Badge>
-            ) : (
-              <Badge variant="outline">{dict.users.statusInactive}</Badge>
-            )}
+            <UserStatusBadge dict={dict} user={profile} />
             <Badge variant="outline">
               {dict.users.kycLabels[profile.kycTier] ?? profile.kycTier}
             </Badge>
@@ -232,7 +220,7 @@ export default async function UserProfilePage({
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
               <Field label={t.fieldFullName} value={name} />
               <Field label={t.fieldPhone} value={profile.phone} />
-              <Field label={t.fieldEmail} value={profile.email ?? "—"} />
+              <Field label={t.fieldEmail} value={profile.email ?? EMPTY_VALUE} />
               <Field
                 label={t.fieldCountry}
                 value={dict.markets[profile.country] ?? profile.country}
@@ -244,7 +232,7 @@ export default async function UserProfilePage({
                     ? dict.users.genderMale
                     : profile.gender === "female"
                       ? dict.users.genderFemale
-                      : "—"
+                      : EMPTY_VALUE
                 }
               />
               <Field
@@ -252,7 +240,7 @@ export default async function UserProfilePage({
                 value={
                   profile.dateOfBirth
                     ? formatDate(profile.dateOfBirth, dict.common.dateLocale)
-                    : "—"
+                    : EMPTY_VALUE
                 }
               />
               <Field
@@ -297,7 +285,7 @@ export default async function UserProfilePage({
             <UserTransactionsPanel
               userId={profile.id}
               canManage={canManage}
-              initialData={activity?.items ?? []}
+              initialData={activity ?? { items: [], total: 0, page: 1 }}
             />
           </TabsContent>
         ) : null}

@@ -13,6 +13,7 @@ import { useTheme } from "@/components/theme-provider";
 import { useDict } from "@/components/i18n-provider";
 import { CHART_CHROME } from "@/lib/chart-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 export interface TrendPoint {
   date: string;
@@ -69,7 +70,7 @@ export function AreaTrendChart({
   data,
   seriesLabel,
   color,
-  height = 240,
+  height = CHART_HEIGHT.md,
   formatValue = (value) => value.toLocaleString(),
   formatTick,
 }: {

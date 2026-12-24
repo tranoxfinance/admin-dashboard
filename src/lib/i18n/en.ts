@@ -38,6 +38,14 @@ export const en = {
     close: "Close",
     apply: "Apply",
     dateRangeTo: "to",
+    pagination: "Pagination",
+    showingRange: (start: string, end: string, total: string) =>
+      `Showing ${start} to ${end} of ${total}`,
+    goToPage: (page: number) => `Go to page ${page}`,
+    filters: "Filters",
+    clearFilters: "Clear filters",
+    clearSearch: "Clear search",
+    allStatuses: "All statuses",
   },
   errors: {
     CAMPAIGN_CONTENT_MISSING: "Write at least one language version before sending.",
@@ -192,6 +200,9 @@ export const en = {
       1: "Tier 1 — Basic",
       2: "Tier 2 — Full",
     } as Record<number, string>,
+    colCustomer: "Customer",
+    allTiers: "All KYC tiers",
+    emptyFiltered: "No users match these filters.",
     colName: "Name",
     colPhone: "Phone",
     colEmail: "Email",
@@ -215,7 +226,7 @@ export const en = {
     restrict: "Restrict",
     userActivated: "User activated",
     userDeactivated: "User deactivated",
-    search: "Search by name, phone, email, country…",
+    search: "Search by name, phone or email…",
     empty: "No users found.",
     restrictDialog: {
       title: "Restrict this account?",
@@ -440,6 +451,7 @@ export const en = {
     filterAllTypes: "All types",
     filterAllStatuses: "All statuses",
     filterReset: "Reset",
+    emptyFiltered: "No transactions match these filters.",
   },
   support: {
     title: "Support",
@@ -504,6 +516,7 @@ export const en = {
     closeError: "Could not close conversation",
   },
   treasury: {
+    coverage: "Kora balance against what we owe",
     title: "Treasury",
     subtitle: (at: string) =>
       `What Kora holds against what Tranox owes customers · ${at}`,

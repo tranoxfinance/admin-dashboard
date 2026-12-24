@@ -15,6 +15,7 @@ import { useDict } from "@/components/i18n-provider";
 import type { ActivityDailyPoint } from "@/lib/types";
 import { CATEGORICAL_DARK, CATEGORICAL_LIGHT, CHART_CHROME } from "@/lib/chart-colors";
 import { useMounted } from "@/lib/use-mounted";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
@@ -82,7 +83,7 @@ export function ActivityLineChart({ data }: { data: ActivityDailyPoint[] }) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={CHART_HEIGHT.lg}>
       <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={chrome.gridline} />
         <XAxis
