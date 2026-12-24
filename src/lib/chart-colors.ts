@@ -41,14 +41,6 @@ export const ACTIVITY_CATEGORICAL = [
   CHART_COLORS.muted,
 ];
 
-export const WARM_RAMP = [CHART_COLORS.sand, CHART_COLORS.gold, CHART_COLORS.danger];
-export const WARM_CATEGORICAL = [
-  CHART_COLORS.danger,
-  CHART_COLORS.gold,
-  CHART_COLORS.sand,
-  CHART_COLORS.coral,
-];
-
 export const STATUS_COLORS: Record<string, string> = {
   completed: CHART_COLORS.green,
   inProgress: CHART_COLORS.sky,
