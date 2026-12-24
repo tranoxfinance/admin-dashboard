@@ -24,6 +24,7 @@ import { UrlTabs } from "@/components/url-tabs";
 import { ServerPagination } from "@/components/server-pagination";
 import { hrefWith, paginationQuery, parsePage } from "@/lib/pagination";
 import { ActivityFilters } from "./activity-filters";
+import { buildStatusGroups } from "@/lib/activity-status";
 import { InsightCard } from "@/components/insight-card";
 import { PeriodFilters } from "@/components/period-filters";
 import { StatCard } from "@/components/overview/stat-card";
@@ -122,33 +123,7 @@ export default async function TransactionsPage({
       </div>
     );
   }
-  const statusGroups = [
-    {
-      key: "completed",
-      label: dict.transactions.statusCompleted,
-      statuses: ["completed"],
-    },
-    {
-      key: "inProgress",
-      label: dict.transactions.statusInProgress,
-      statuses: ["pending", "processing"],
-    },
-    {
-      key: "failed",
-      label: dict.transactions.statusFailed,
-      statuses: ["failed"],
-    },
-    {
-      key: "held",
-      label: dict.transactions.statusOnHold,
-      statuses: ["on_hold"],
-    },
-    {
-      key: "reversed",
-      label: dict.transactions.statusReversed,
-      statuses: ["reversed"],
-    },
-  ];
+  const statusGroups = buildStatusGroups(dict);
   const { period, dateFrom, dateTo } = resolveDateRange(params);
 
   const activityQuery = filterQuery(paginationQuery(page));

@@ -1,5 +1,7 @@
 "use client";
 
+import { Power } from "lucide-react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { updateAdminAction } from "@/actions/admin";
@@ -45,14 +47,17 @@ export function AdminRowActions({
   function update(changes: {
     role?: AdminAccountRow["role"];
     isActive?: boolean;
-  }) {
-    startTransition(async () => {
-      const result = await updateAdminAction(admin.id, changes);
-      if (result.ok) {
-        toast.success(dict.admins.updatedToast);
-      } else {
-        toast.error(describeApiError(dict, result.error));
-      }
+  }): Promise<boolean> {
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        const result = await updateAdminAction(admin.id, changes);
+        if (result.ok) {
+          toast.success(dict.admins.updatedToast);
+        } else {
+          toast.error(describeApiError(dict, result.error));
+        }
+        resolve(result.ok);
+      });
     });
   }
 
@@ -66,7 +71,7 @@ export function AdminRowActions({
         value={admin.role}
         onValueChange={(value) => {
           if (value && value !== admin.role) {
-            update({ role: value as AdminAccountRow["role"] });
+            void update({ role: value as AdminAccountRow["role"] });
           }
         }}
       >
@@ -81,14 +86,37 @@ export function AdminRowActions({
           ))}
         </SelectContent>
       </Select>
-      <Button
-        size="sm"
-        variant={admin.isActive ? "destructive" : "outline"}
-        disabled={isPending}
-        onClick={() => update({ isActive: !admin.isActive })}
-      >
-        {admin.isActive ? dict.admins.deactivate : dict.admins.activate}
-      </Button>
+      {admin.isActive ? (
+        <ConfirmDialog
+          trigger={
+            <Button
+              size="icon-sm"
+              variant="destructive"
+              disabled={isPending}
+              aria-label={dict.admins.deactivate}
+              title={dict.admins.deactivate}
+            >
+              <Power />
+            </Button>
+          }
+          title={dict.admins.deactivateConfirmTitle(admin.email)}
+          description={dict.admins.deactivateConfirmDescription}
+          confirmLabel={dict.admins.deactivate}
+          destructive
+          onConfirm={() => update({ isActive: false })}
+        />
+      ) : (
+        <Button
+          size="icon-sm"
+          variant="outline"
+          disabled={isPending}
+          aria-label={dict.admins.activate}
+          title={dict.admins.activate}
+          onClick={() => void update({ isActive: true })}
+        >
+          <Power />
+        </Button>
+      )}
     </div>
   );
 }

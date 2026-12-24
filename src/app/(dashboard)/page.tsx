@@ -27,8 +27,9 @@ import { ActivityFeedCard } from "@/components/overview/activity-feed-card";
 import {
   CHART_COLORS,
   CATEGORICAL_LIGHT,
-  WARM_CATEGORICAL,
-  WARM_RAMP,
+  KYC_TIERS,
+  KYC_TIER_RAMP,
+  MARKET_COLORS,
 } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
 import { TOP_TRANSACTIONS_LIMIT } from "@/lib/pagination";
@@ -163,24 +164,24 @@ export default async function OverviewPage({
       : 0,
   }));
 
-  const kycSegments = [0, 1, 2].map((tier) => ({
+  const kycSegments = KYC_TIERS.map((tier) => ({
     label: dict.overview.tier(tier),
     value:
       snapshot.kycDistribution.find((row) => row.tier === tier)?.count ?? 0,
-    color: WARM_RAMP[tier],
+    color: KYC_TIER_RAMP[tier],
   }));
 
   const usersByMarket = snapshot.countryDistribution.map((row, index) => ({
     label: dict.markets[row.country] ?? row.country,
     value: row.count,
-    color: WARM_CATEGORICAL[index % WARM_CATEGORICAL.length],
+    color: MARKET_COLORS[row.country] ?? CATEGORICAL_LIGHT[index % CATEGORICAL_LIGHT.length],
   }));
 
   const transactionsByMarket = snapshot.transactionsByCountry.map(
     (row, index) => ({
       label: dict.markets[row.country] ?? row.country,
       value: row.count,
-      color: WARM_CATEGORICAL[index % WARM_CATEGORICAL.length],
+      color: MARKET_COLORS[row.country] ?? CATEGORICAL_LIGHT[index % CATEGORICAL_LIGHT.length],
     }),
   );
 
@@ -211,6 +212,7 @@ export default async function OverviewPage({
             label={dict.overview.totalActiveUsers}
             value={stats.activeUsers.toLocaleString()}
             delta={activeUsersDelta}
+            deltaLabel={dict.common.inLastPeriod}
             color={STAT_COLORS.activeUsers}
           />
         </Link>
@@ -220,6 +222,7 @@ export default async function OverviewPage({
             label={dict.overview.newUsers}
             value={stats.newUsers.toLocaleString()}
             delta={newUsersDelta}
+            deltaLabel={dict.common.inLastPeriod}
             sparkline={{ data: userGrowthSparkline, dataKey: "count" }}
             color={STAT_COLORS.newUsers}
           />
@@ -265,6 +268,7 @@ export default async function OverviewPage({
                 : undefined
             }
             delta={transactionDelta}
+            deltaLabel={dict.common.inLastPeriod}
             color={STAT_COLORS.revenue}
           />
         </Link>

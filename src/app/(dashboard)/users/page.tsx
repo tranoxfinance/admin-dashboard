@@ -20,7 +20,7 @@ import { ServerPagination } from "@/components/server-pagination";
 import { hrefWith, paginationQuery, parsePage } from "@/lib/pagination";
 import { CHART_HEIGHT } from "@/lib/charts";
 import { EMPTY_VALUE } from "@/lib/format";
-import { CHART_COLORS, KYC_TIER_RAMP } from "@/lib/chart-colors";
+import { CHART_COLORS, KYC_TIERS, KYC_TIER_RAMP } from "@/lib/chart-colors";
 import { UsersTable } from "./users-table";
 import { PageHeader } from "@/components/page-header";
 
@@ -100,7 +100,7 @@ export default async function UsersPage({
     ? Math.round((verifiedUsers / snapshot.totalUsers) * 100)
     : 0;
 
-  const kycSegments = [0, 1, 2].map((tier) => ({
+  const kycSegments = KYC_TIERS.map((tier) => ({
     label: dict.users.kycLabels[tier],
     value:
       snapshot.kycDistribution.find((row) => row.tier === tier)?.count ?? 0,
@@ -161,6 +161,7 @@ export default async function UsersPage({
               label={dict.users.newUsers}
               value={stats.newUsers.toLocaleString()}
               delta={newUsersDelta}
+              deltaLabel={dict.common.inLastPeriod}
               sparkline={{ data: growthSparkline, dataKey: "count" }}
               color={STAT_COLORS.new}
             />

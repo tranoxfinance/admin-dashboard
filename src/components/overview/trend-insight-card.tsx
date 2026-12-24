@@ -1,5 +1,7 @@
 "use client";
 
+import { CALENDAR_DAY_TIME_ZONE } from "@/lib/format";
+import { fillDailyGaps } from "@/lib/date-range";
 import {
   Bar,
   BarChart,
@@ -20,6 +22,7 @@ import { useMounted } from "@/lib/use-mounted";
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
+    timeZone: CALENDAR_DAY_TIME_ZONE,
     month: "short",
     day: "numeric",
   });
@@ -63,7 +66,7 @@ export interface TrendBreakdownItem {
 }
 
 export function TrendInsightCard({
-  data,
+  data: points,
   total,
   breakdown,
 }: {
@@ -78,6 +81,7 @@ export function TrendInsightCard({
   const color = isDark ? CATEGORICAL_DARK[0] : CATEGORICAL_LIGHT[0];
   const tickColor = isDark ? CHART_CHROME.dark.mutedInk : CHART_CHROME.light.mutedInk;
 
+  const data = fillDailyGaps(points, (date) => ({ date, count: 0 }));
   const hasData = data.some((point) => point.count > 0);
   const tickInterval = Math.max(0, Math.ceil(data.length / 7) - 1);
 

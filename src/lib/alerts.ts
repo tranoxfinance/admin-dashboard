@@ -6,6 +6,14 @@ function text(value: string | number | null | undefined): string {
   return value === null || value === undefined ? "" : String(value);
 }
 
+const AMOUNT_IN_TEXT = /\b(NGN|XOF) (-?\d+(?:\.\d+)?)\b/g;
+
+function formatAmounts(value: string): string {
+  return value.replace(AMOUNT_IN_TEXT, (_, currency: string, amount: string) =>
+    formatCurrency(amount, currency),
+  );
+}
+
 function count(value: string | number | null | undefined): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -23,7 +31,7 @@ export function alertView(dict: Dict, alert: AdminAlert): AdminAlertView {
     subject: text(params.subject),
     operator: text(params.operator),
     level: text(params.level),
-    detail: text(params.detail ?? params.shortfall),
+    detail: formatAmounts(text(params.detail ?? params.shortfall)),
     kind: text(params.kind),
     currency,
     count: count(params.failures ?? params.errors),

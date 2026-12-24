@@ -1,6 +1,9 @@
 export const EMPTY_VALUE = "—";
 export const SHORT_ID_LENGTH = 8;
 export const USER_AGENT_PREVIEW_LENGTH = 40;
+export const VOLUME_SEPARATOR = " · ";
+export const DISPLAY_TIME_ZONE = "Africa/Lagos";
+export const CALENDAR_DAY_TIME_ZONE = "UTC";
 
 export function shortId(id: string | null | undefined): string {
   return id ? id.slice(0, SHORT_ID_LENGTH) : EMPTY_VALUE;
@@ -21,8 +24,13 @@ export function formatCurrency(amount: string, currency: string): string {
 
 export function formatDate(value: string, locale = "en-US"): string {
   return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: DISPLAY_TIME_ZONE,
+    timeZoneName: "short",
   }).format(new Date(value));
 }
 
@@ -35,7 +43,7 @@ export function formatVolumeSummary(
   }
   return totals
     .map((entry) => formatCurrency(entry.volume, entry.currency))
-    .join(" · ");
+    .join(VOLUME_SEPARATOR);
 }
 
 const BROWSERS: [RegExp, string][] = [

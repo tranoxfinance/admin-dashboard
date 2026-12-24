@@ -63,7 +63,7 @@ function buildColumns(dict: Dict, canManage: boolean): ColumnDef<FaqRow>[] {
       accessorKey: "question",
       header: dict.faq.colQuestion,
       cell: ({ row }) => (
-        <div className="flex flex-col">
+        <div className="flex max-w-2xl flex-col whitespace-normal">
           <span className="font-medium">{row.original.question}</span>
           <span className="text-xs text-muted-foreground">
             {row.original.category

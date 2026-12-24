@@ -1,5 +1,6 @@
 "use client";
 
+import { Bell } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { sendUserNotificationAction } from "@/actions/admin";
@@ -21,7 +22,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function UserNotifyDialog({ userId }: { userId: string }) {
+export function UserNotifyDialog({
+  userId,
+  compact = false,
+}: {
+  userId: string;
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -56,8 +63,17 @@ export function UserNotifyDialog({ userId }: { userId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        {t.trigger}
+      <DialogTrigger
+        render={
+          <Button
+            size={compact ? "icon-sm" : "sm"}
+            variant="outline"
+            aria-label={t.trigger}
+            title={compact ? t.trigger : undefined}
+          />
+        }
+      >
+        {compact ? <Bell /> : t.trigger}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

@@ -46,6 +46,7 @@ export const fr: Dict = {
     filters: "Filtres",
     clearFilters: "Effacer les filtres",
     clearSearch: "Effacer la recherche",
+    inLastPeriod: "sur la période précédente",
     allStatuses: "Tous les statuts",
   },
   errors: {
@@ -208,7 +209,11 @@ export const fr: Dict = {
       0: "Niveau 0 — Non vérifié",
       1: "Niveau 1 — Basique",
       2: "Niveau 2 — Complet",
+      3: "Niveau 3 — Renforcé",
     } as Record<number, string>,
+    deactivateConfirmTitle: "Désactiver ce client ?",
+    deactivateConfirmDescription:
+      "Le client est déconnecté et ne peut plus utiliser l'application jusqu'à sa réactivation par un administrateur.",
     colCustomer: "Client",
     allTiers: "Tous les niveaux KYC",
     emptyFiltered: "Aucun utilisateur ne correspond à ces filtres.",
@@ -347,6 +352,14 @@ export const fr: Dict = {
     none: "Aucune",
   },
   userActivity: {
+    categories: [
+      "Transferts",
+      "Recharges",
+      "Retraits",
+      "Compte et sécurité",
+      "KYC et identité",
+      "Autre",
+    ],
     title: "Activité utilisateurs",
     subtitle:
       "Ce que font les utilisateurs dans l'application et qui est le plus actif.",
@@ -402,6 +415,14 @@ export const fr: Dict = {
     statusOnHold: "En suspens",
     statusExpired: "Expiré",
     statusCancelled: "Annulé",
+    failureReasons: {
+      PAYMENT_PROVIDER_ERROR: "Le prestataire de paiement a renvoyé une erreur",
+      OPERATOR_UNAVAILABLE: "L'opérateur mobile money était indisponible",
+      PAYMENT_METHOD_UNAVAILABLE: "Ce moyen de paiement n'est pas disponible",
+      PAYOUT_LIQUIDITY_UNAVAILABLE: "Solde Kora insuffisant pour le paiement",
+      WALLET_INSUFFICIENT_FUNDS: "Solde du portefeuille insuffisant",
+      TOPUP_OTP_INVALID: "Le code de paiement était incorrect",
+    } as Record<string, string>,
     colType: "Type",
     colAmount: "Montant",
     colInitiated: "Initié le",
@@ -633,9 +654,9 @@ export const fr: Dict = {
       other: "Autre",
     } as Record<string, string>,
     appealStatus: {
-      pending: "en attente",
-      approved: "approuvé",
-      rejected: "rejeté",
+      pending: "En attente",
+      approved: "Approuvé",
+      rejected: "Rejeté",
     } as Record<string, string>,
     lift: "Lever",
     escalate: "Escalader",
@@ -1002,6 +1023,7 @@ export const fr: Dict = {
       "Créez d'abord l'article pour ajouter une couverture et des médias.",
   },
   faq: {
+    allLanguages: "Toutes les langues",
     title: "FAQ",
     subtitle: (total: number, published: number) =>
       `${total} entrée${total === 1 ? "" : "s"} · ${published} publiée${published === 1 ? "" : "s"}`,
@@ -1162,6 +1184,9 @@ export const fr: Dict = {
     },
   },
   admins: {
+    deactivateConfirmTitle: (email: string) => `Désactiver ${email} ?`,
+    deactivateConfirmDescription:
+      "Cet administrateur est déconnecté et ne peut plus se connecter jusqu'à la réactivation du compte.",
     title: "Administrateurs",
     subtitle: (total: number) =>
       `${total} compte${total === 1 ? "" : "s"} administrateur${total === 1 ? "" : "s"}`,

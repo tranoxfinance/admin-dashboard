@@ -6,8 +6,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { AdminUserRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
-import { USER_STATUS_KEYS, userStatusLabel } from "@/lib/user-status";
+import {
+  USER_STATUS_KEYS,
+  userStatusKey,
+  userStatusLabel,
+} from "@/lib/user-status";
 import { useDict } from "@/components/i18n-provider";
+import { KYC_TIERS } from "@/lib/chart-colors";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
 import { TableSearch } from "@/components/table-search";
@@ -16,8 +21,6 @@ import { UserStatusBadge } from "@/components/user-status-badge";
 import { UserNotifyDialog } from "./user-notify-dialog";
 import { UserRestrictDialog } from "./user-restrict-dialog";
 import { UserStatusToggle } from "./user-status-toggle";
-
-const KYC_TIERS = [0, 1, 2];
 
 function buildColumns(
   dict: Dict,
@@ -66,7 +69,7 @@ function buildColumns(
         return (
           <div className="flex flex-col gap-0.5">
             <UserStatusBadge dict={dict} user={user} />
-            {user.closedAt && user.retentionPurgeAt ? (
+            {userStatusKey(user) === "closed" && user.retentionPurgeAt ? (
               <span className="text-xs text-muted-foreground">
                 {dict.users.retainedUntil(
                   formatDate(user.retentionPurgeAt, dict.common.dateLocale),
@@ -95,13 +98,14 @@ function buildColumns(
       header: () => <div className="text-right">{dict.common.actions}</div>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-2">
-          <UserNotifyDialog userId={row.original.id} />
+          <UserNotifyDialog userId={row.original.id} compact />
           {row.original.restrictionLevel === null ? (
-            <UserRestrictDialog userId={row.original.id} />
+            <UserRestrictDialog userId={row.original.id} compact />
           ) : null}
           <UserStatusToggle
             userId={row.original.id}
             isActive={row.original.isActive}
+            compact
           />
         </div>
       ),

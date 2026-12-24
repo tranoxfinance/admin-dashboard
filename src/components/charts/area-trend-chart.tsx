@@ -1,5 +1,6 @@
 "use client";
 
+import { CALENDAR_DAY_TIME_ZONE } from "@/lib/format";
 import {
   Area,
   AreaChart,
@@ -14,6 +15,7 @@ import { useDict } from "@/components/i18n-provider";
 import { CHART_CHROME } from "@/lib/chart-colors";
 import { useMounted } from "@/lib/use-mounted";
 import { CHART_HEIGHT } from "@/lib/charts";
+import { fillDailyGaps } from "@/lib/date-range";
 
 export interface TrendPoint {
   date: string;
@@ -22,6 +24,7 @@ export interface TrendPoint {
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
+    timeZone: CALENDAR_DAY_TIME_ZONE,
     month: "short",
     day: "numeric",
   });
@@ -87,7 +90,8 @@ export function AreaTrendChart({
   const chrome =
     mounted && resolvedTheme === "dark" ? CHART_CHROME.dark : CHART_CHROME.light;
 
-  const hasData = data.some((point) => point.value > 0);
+  const series = fillDailyGaps(data, (date) => ({ date, value: 0 }));
+  const hasData = series.some((point) => point.value > 0);
   if (!hasData) {
     return (
       <div
@@ -103,7 +107,7 @@ export function AreaTrendChart({
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+      <AreaChart data={series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={color} stopOpacity={0.28} />

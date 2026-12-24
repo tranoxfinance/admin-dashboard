@@ -45,6 +45,7 @@ export const en = {
     filters: "Filters",
     clearFilters: "Clear filters",
     clearSearch: "Clear search",
+    inLastPeriod: "in last period",
     allStatuses: "All statuses",
   },
   errors: {
@@ -199,7 +200,11 @@ export const en = {
       0: "Tier 0 — Unverified",
       1: "Tier 1 — Basic",
       2: "Tier 2 — Full",
+      3: "Tier 3 — Enhanced",
     } as Record<number, string>,
+    deactivateConfirmTitle: "Deactivate this customer?",
+    deactivateConfirmDescription:
+      "They are signed out and cannot use the app until an admin turns the account back on.",
     colCustomer: "Customer",
     allTiers: "All KYC tiers",
     emptyFiltered: "No users match these filters.",
@@ -338,6 +343,14 @@ export const en = {
     none: "None",
   },
   userActivity: {
+    categories: [
+      "Transfers",
+      "Top ups",
+      "Withdrawals",
+      "Account and security",
+      "KYC and identity",
+      "Other",
+    ],
     title: "User Activity",
     subtitle: "What users are doing across the app, and who is most active.",
     tabUsers: "Users",
@@ -390,6 +403,14 @@ export const en = {
     statusOnHold: "On hold",
     statusExpired: "Expired",
     statusCancelled: "Cancelled",
+    failureReasons: {
+      PAYMENT_PROVIDER_ERROR: "The payment provider returned an error",
+      OPERATOR_UNAVAILABLE: "The mobile money operator was unavailable",
+      PAYMENT_METHOD_UNAVAILABLE: "This payment method is not available",
+      PAYOUT_LIQUIDITY_UNAVAILABLE: "Not enough balance at Kora to pay out",
+      WALLET_INSUFFICIENT_FUNDS: "Not enough money in the wallet",
+      TOPUP_OTP_INVALID: "The payment code was wrong",
+    } as Record<string, string>,
     colType: "Type",
     colAmount: "Amount",
     colInitiated: "Initiated",
@@ -621,9 +642,9 @@ export const en = {
       other: "Other",
     } as Record<string, string>,
     appealStatus: {
-      pending: "pending",
-      approved: "approved",
-      rejected: "rejected",
+      pending: "Pending",
+      approved: "Approved",
+      rejected: "Rejected",
     } as Record<string, string>,
     lift: "Lift",
     escalate: "Escalate",
@@ -987,6 +1008,7 @@ export const en = {
     mediaAfterCreate: "Create the article first to attach a cover and media.",
   },
   faq: {
+    allLanguages: "All languages",
     title: "FAQ",
     subtitle: (total: number, published: number) =>
       `${total} entr${total === 1 ? "y" : "ies"} · ${published} published`,
@@ -1143,6 +1165,9 @@ export const en = {
     },
   },
   admins: {
+    deactivateConfirmTitle: (email: string) => `Deactivate ${email}?`,
+    deactivateConfirmDescription:
+      "This admin is signed out and cannot sign in until the account is turned back on.",
     title: "Admins",
     subtitle: (total: number) =>
       `${total} admin account${total === 1 ? "" : "s"}`,

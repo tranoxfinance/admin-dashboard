@@ -15,33 +15,9 @@ import { useDict } from "@/components/i18n-provider";
 import type { ActivityStats } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { CHART_CHROME, STATUS_COLORS } from "@/lib/chart-colors";
+import { buildStatusGroups } from "@/lib/activity-status";
 import { useMounted } from "@/lib/use-mounted";
 import { CHART_HEIGHT } from "@/lib/charts";
-
-function buildStatusGroups(dict: Dict) {
-  return [
-    {
-      key: "completed",
-      label: dict.transactions.statusCompleted,
-      statuses: ["completed"],
-    },
-    {
-      key: "inProgress",
-      label: dict.transactions.statusInProgress,
-      statuses: ["pending", "processing"],
-    },
-    {
-      key: "failed",
-      label: dict.transactions.statusFailed,
-      statuses: ["failed"],
-    },
-    {
-      key: "reversed",
-      label: dict.transactions.statusReversed,
-      statuses: ["reversed"],
-    },
-  ];
-}
 
 function buildTypeLabels(dict: Dict): Record<string, string> {
   return {
@@ -111,9 +87,10 @@ export function ActivityStatusChart({
     return row;
   });
 
-  const hasData = data.some((row) =>
-    statusGroups.some((group) => Number(row[group.key]) > 0),
+  const presentGroups = statusGroups.filter((group) =>
+    data.some((row) => Number(row[group.key]) > 0),
   );
+  const hasData = presentGroups.length > 0;
 
   if (!hasData) {
     return (
@@ -152,7 +129,7 @@ export function ActivityStatusChart({
           iconType="square"
           wrapperStyle={{ fontSize: 12, color: chrome.mutedInk }}
         />
-        {statusGroups.map((group) => (
+        {presentGroups.map((group) => (
           <Bar
             key={group.key}
             dataKey={group.key}
