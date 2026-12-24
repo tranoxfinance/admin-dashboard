@@ -1,5 +1,6 @@
 "use client";
 
+import { useDict } from "@/components/i18n-provider";
 import {
   AreaTrendChart,
   type TrendPoint,
@@ -19,6 +20,7 @@ export function RevenueTrendChart({
   data: TrendPoint[];
   currency: string;
 }) {
+  const dict = useDict();
   const { resolvedTheme } = useTheme();
   const mounted = useMounted();
   const isDark = mounted && resolvedTheme === "dark";
@@ -27,7 +29,7 @@ export function RevenueTrendChart({
   return (
     <AreaTrendChart
       data={data}
-      seriesLabel={`Revenue (${currency})`}
+      seriesLabel={dict.overview.revenueIn(currency)}
       color={color}
       height={CHART_HEIGHT.lg}
       formatValue={(value) => formatCurrency(String(value), currency)}

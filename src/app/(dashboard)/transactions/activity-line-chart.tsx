@@ -16,6 +16,7 @@ import type { ActivityDailyPoint } from "@/lib/types";
 import { CATEGORICAL_DARK, CATEGORICAL_LIGHT, CHART_CHROME } from "@/lib/chart-colors";
 import { useMounted } from "@/lib/use-mounted";
 import { CHART_HEIGHT } from "@/lib/charts";
+import { fillDailyGaps } from "@/lib/date-range";
 
 function formatAxisDate(value: string, locale: string) {
   return new Date(value).toLocaleDateString(locale, {
@@ -61,7 +62,17 @@ function ChartTooltip({
   );
 }
 
-export function ActivityLineChart({ data }: { data: ActivityDailyPoint[] }) {
+export function ActivityLineChart({
+  data: points,
+}: {
+  data: ActivityDailyPoint[];
+}) {
+  const data = fillDailyGaps(points, (date) => ({
+    date,
+    transfers: 0,
+    topups: 0,
+    withdrawals: 0,
+  }));
   const { resolvedTheme } = useTheme();
   const mounted = useMounted();
   const dict = useDict();
