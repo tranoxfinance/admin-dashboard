@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { getUserTransactionsAction } from "@/actions/admin";
 import { describeApiError } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
-import type { ActivityItem } from "@/lib/types";
+import type { ActivityItem, Paginated } from "@/lib/types";
+import { ServerPagination } from "@/components/server-pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ActivityTable } from "../../transactions/activity-table";
+import {
+  ActivityTable,
+  activityStatusOptions,
+  activityTypeOptions,
+} from "../../transactions/activity-table";
 
 export function UserTransactionsPanel({
   userId,
@@ -24,33 +29,50 @@ export function UserTransactionsPanel({
 }: {
   userId: string;
   canManage: boolean;
-  initialData: ActivityItem[];
+  initialData: Paginated<ActivityItem>;
 }) {
   const dict = useDict();
   const t = dict.transactions;
-  const [items, setItems] = useState(initialData);
+  const [items, setItems] = useState(initialData.items);
+  const [total, setTotal] = useState(initialData.total);
+  const [page, setPage] = useState(1);
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  function applyFilters() {
+  function load(filters: {
+    type: string;
+    status: string;
+    dateFrom: string;
+    dateTo: string;
+    page: number;
+  }) {
     startTransition(async () => {
       const result = await getUserTransactionsAction(userId, {
-        type: type === "all" ? undefined : type,
-        status: status === "all" ? undefined : status,
-        dateFrom: dateFrom ? new Date(dateFrom).toISOString() : undefined,
-        dateTo: dateTo
-          ? new Date(`${dateTo}T23:59:59.999Z`).toISOString()
+        type: filters.type === "all" ? undefined : filters.type,
+        status: filters.status === "all" ? undefined : filters.status,
+        dateFrom: filters.dateFrom
+          ? new Date(filters.dateFrom).toISOString()
           : undefined,
+        dateTo: filters.dateTo
+          ? new Date(`${filters.dateTo}T23:59:59.999Z`).toISOString()
+          : undefined,
+        page: filters.page,
       });
       if (result.ok && result.data) {
         setItems(result.data.items);
+        setTotal(result.data.total);
+        setPage(filters.page);
       } else {
         toast.error(describeApiError(dict, result.error));
       }
     });
+  }
+
+  function applyFilters() {
+    load({ type, status, dateFrom, dateTo, page: 1 });
   }
 
   function resetFilters() {
@@ -58,52 +80,50 @@ export function UserTransactionsPanel({
     setStatus("all");
     setDateFrom("");
     setDateTo("");
-    startTransition(async () => {
-      const result = await getUserTransactionsAction(userId, {});
-      if (result.ok && result.data) {
-        setItems(result.data.items);
-      } else {
-        toast.error(describeApiError(dict, result.error));
-      }
-    });
+    load({ type: "all", status: "all", dateFrom: "", dateTo: "", page: 1 });
+  }
+
+  function goToPage(target: number) {
+    load({ type, status, dateFrom, dateTo, page: target });
   }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={type} onValueChange={(value) => value && setType(value)}>
-          <SelectTrigger className="w-[10rem]">
+          <SelectTrigger className="w-filter">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t.filterAllTypes}</SelectItem>
-            <SelectItem value="transfer">{t.typeTransfer}</SelectItem>
-            <SelectItem value="topup">{t.typeDeposit}</SelectItem>
-            <SelectItem value="withdrawal">{t.typeWithdrawal}</SelectItem>
+            {activityTypeOptions(dict).map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Select
           value={status}
           onValueChange={(value) => value && setStatus(value)}
         >
-          <SelectTrigger className="w-[10rem]">
+          <SelectTrigger className="w-filter">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t.filterAllStatuses}</SelectItem>
-            <SelectItem value="completed">{t.statusCompleted}</SelectItem>
-            <SelectItem value="pending">{t.statusPending}</SelectItem>
-            <SelectItem value="processing">{t.statusProcessing}</SelectItem>
-            <SelectItem value="on_hold">{t.statusOnHold}</SelectItem>
-            <SelectItem value="failed">{t.statusFailed}</SelectItem>
-            <SelectItem value="reversed">{t.statusReversed}</SelectItem>
+            {activityStatusOptions(dict).map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Input
           type="date"
           value={dateFrom}
           onChange={(event) => setDateFrom(event.target.value)}
-          className="h-9 w-[9.5rem]"
+          className="h-9 w-date-field"
         />
         <span className="text-sm text-muted-foreground">
           {dict.common.dateRangeTo}
@@ -112,7 +132,7 @@ export function UserTransactionsPanel({
           type="date"
           value={dateTo}
           onChange={(event) => setDateTo(event.target.value)}
-          className="h-9 w-[9.5rem]"
+          className="h-9 w-date-field"
         />
         <Button size="sm" disabled={isPending} onClick={applyFilters}>
           {dict.common.apply}
@@ -126,7 +146,14 @@ export function UserTransactionsPanel({
           {t.filterReset}
         </Button>
       </div>
-      <ActivityTable data={items} canManage={canManage} />
+      <ActivityTable data={items} canManage={canManage} serverPaged />
+      <ServerPagination
+        dict={dict}
+        page={page}
+        total={total}
+        onPageChange={goToPage}
+        disabled={isPending}
+      />
     </div>
   );
 }

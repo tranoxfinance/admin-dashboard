@@ -19,7 +19,11 @@ import type {
   Paginated,
   UserProfile,
 } from "@/lib/types";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlTabs } from "@/components/url-tabs";
+import { ServerPagination } from "@/components/server-pagination";
+import { hrefWith, paginationQuery, parsePage } from "@/lib/pagination";
+import { ActivityFilters } from "./activity-filters";
 import { InsightCard } from "@/components/insight-card";
 import { PeriodFilters } from "@/components/period-filters";
 import { StatCard } from "@/components/overview/stat-card";
@@ -40,6 +44,11 @@ export default async function TransactionsPage({
     from?: string;
     to?: string;
     userId?: string;
+    view?: string;
+    page?: string;
+    heldPage?: string;
+    type?: string;
+    status?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -53,12 +62,20 @@ export default async function TransactionsPage({
     redirect("/");
   }
   const canManage = session?.role !== "viewer";
+  const page = parsePage(params.page);
+  const heldPage = parsePage(params.heldPage);
+  const filtered = Boolean(params.type || params.status);
+  const filterQuery = (query: URLSearchParams) => {
+    if (params.type) query.set("type", params.type);
+    if (params.status) query.set("status", params.status);
+    return query;
+  };
 
   if (params.userId) {
     const [user, activity] = await Promise.all([
       adminApi<UserProfile>(`/admin/users/${params.userId}`),
       adminApi<Paginated<ActivityItem>>(
-        `/admin/transactions?page=1&limit=50&userId=${params.userId}`,
+        `/admin/transactions?${filterQuery(paginationQuery(page)).toString()}&userId=${encodeURIComponent(params.userId)}`,
       ),
     ]);
     const userName =
@@ -85,11 +102,23 @@ export default async function TransactionsPage({
             </>
           }
         />
-        <ActivityTable
-          data={activity.items}
-          canManage={canManage}
-          emptyMessage={dict.transactions.userFilterEmpty}
-        />
+        <div className="flex flex-col gap-4">
+          <ActivityTable
+            data={activity.items}
+            canManage={canManage}
+            emptyMessage={dict.transactions.userFilterEmpty}
+            serverPaged
+            toolbar={<ActivityFilters />}
+          />
+          <ServerPagination
+            dict={dict}
+            page={page}
+            total={activity.total}
+            hrefFor={(target) =>
+              hrefWith("/transactions", params, { page: target })
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -122,7 +151,7 @@ export default async function TransactionsPage({
   ];
   const { period, dateFrom, dateTo } = resolveDateRange(params);
 
-  const activityQuery = new URLSearchParams({ page: "1", limit: "50" });
+  const activityQuery = filterQuery(paginationQuery(page));
   if (dateFrom) activityQuery.set("dateFrom", dateFrom);
   if (dateTo) activityQuery.set("dateTo", dateTo);
 
@@ -130,12 +159,9 @@ export default async function TransactionsPage({
   if (dateFrom) statsQuery.set("dateFrom", dateFrom);
   if (dateTo) statsQuery.set("dateTo", dateTo);
 
-  const heldQuery = new URLSearchParams({
-    page: "1",
-    limit: "50",
-    type: "transfer",
-    status: "on_hold",
-  });
+  const heldQuery = paginationQuery(heldPage);
+  heldQuery.set("type", "transfer");
+  heldQuery.set("status", "on_hold");
 
   const [activity, stats, overview, held] = await Promise.all([
     adminApi<Paginated<ActivityItem>>(
@@ -199,7 +225,15 @@ export default async function TransactionsPage({
 
       <PeriodFilters period={period} />
 
-      <Tabs defaultValue={held.total > 0 ? "held" : "analytics"}>
+      <UrlTabs
+        defaultValue={
+          filtered || params.page
+            ? "transactions"
+            : params.heldPage || held.total > 0
+              ? "held"
+              : "analytics"
+        }
+      >
         <TabsList>
           <TabsTrigger value="analytics">{dict.common.analytics}</TabsTrigger>
           <TabsTrigger value="transactions">
@@ -288,18 +322,51 @@ export default async function TransactionsPage({
           </div>
         </TabsContent>
 
-        <TabsContent value="transactions">
-          <ActivityTable data={activity.items} canManage={canManage} />
+        <TabsContent value="transactions" className="flex flex-col gap-4">
+          <ActivityTable
+            data={activity.items}
+            canManage={canManage}
+            emptyMessage={
+              filtered ? dict.transactions.emptyFiltered : undefined
+            }
+            serverPaged
+            toolbar={<ActivityFilters />}
+          />
+          <ServerPagination
+            dict={dict}
+            page={page}
+            total={activity.total}
+            hrefFor={(target) =>
+              hrefWith(
+                "/transactions",
+                { ...params, view: "transactions" },
+                { page: target },
+              )
+            }
+          />
         </TabsContent>
 
-        <TabsContent value="held">
+        <TabsContent value="held" className="flex flex-col gap-4">
           <ActivityTable
             data={held.items}
             canManage={canManage}
             emptyMessage={dict.transactions.heldEmpty}
+            serverPaged
+          />
+          <ServerPagination
+            dict={dict}
+            page={heldPage}
+            total={held.total}
+            hrefFor={(target) =>
+              hrefWith(
+                "/transactions",
+                { ...params, view: "held" },
+                { heldPage: target },
+              )
+            }
           />
         </TabsContent>
-      </Tabs>
+      </UrlTabs>
     </div>
   );
 }
