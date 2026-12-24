@@ -342,6 +342,14 @@ export const en = {
     none: "None",
   },
   userActivity: {
+    categories: [
+      "Transfers",
+      "Top ups",
+      "Withdrawals",
+      "Account and security",
+      "KYC and identity",
+      "Other",
+    ],
     title: "User Activity",
     subtitle: "What users are doing across the app, and who is most active.",
     tabUsers: "Users",

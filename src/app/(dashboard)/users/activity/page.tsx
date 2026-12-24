@@ -85,7 +85,7 @@ export default async function UserActivityPage({
     value: point.count,
   }));
 
-  const categorySegments = buildCategoryBreakdown(stats.actionBreakdown);
+  const categorySegments = buildCategoryBreakdown(dict, stats.actionBreakdown);
 
   const topActionItems = stats.actionBreakdown.slice(0, TOP_BREAKDOWN_ITEMS).map((row) => ({
     label: humanizeAction(row.action),

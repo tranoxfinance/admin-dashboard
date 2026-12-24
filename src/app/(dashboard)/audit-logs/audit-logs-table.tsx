@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { EMPTY_VALUE, formatDate, shortId } from "@/lib/format";
+import { humanizeAction } from "@/lib/activity";
 import type { AuditLog } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -14,7 +15,7 @@ function buildColumns(dict: Dict): ColumnDef<AuditLog>[] {
       accessorKey: "action",
       header: dict.auditLogs.colAction,
       cell: ({ row }) => (
-        <span className="font-medium">{row.original.action}</span>
+        <span className="font-medium">{humanizeAction(row.original.action)}</span>
       ),
     },
     {

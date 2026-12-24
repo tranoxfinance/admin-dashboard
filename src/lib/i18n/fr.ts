@@ -351,6 +351,14 @@ export const fr: Dict = {
     none: "Aucune",
   },
   userActivity: {
+    categories: [
+      "Transferts",
+      "Recharges",
+      "Retraits",
+      "Compte et sécurité",
+      "KYC et identité",
+      "Autre",
+    ],
     title: "Activité utilisateurs",
     subtitle:
       "Ce que font les utilisateurs dans l'application et qui est le plus actif.",

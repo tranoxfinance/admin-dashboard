@@ -1,3 +1,4 @@
+import type { Dict } from "./i18n";
 import { ACTIVITY_CATEGORICAL } from "./chart-colors";
 import type { ActionCount } from "./types";
 
@@ -5,14 +6,6 @@ export function humanizeAction(action: string): string {
   return action.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
 }
 
-const CATEGORY_LABELS = [
-  "Transfers",
-  "Top-ups",
-  "Withdrawals",
-  "Account & security",
-  "KYC & identity",
-  "Other",
-];
 
 const SECURITY_ACTIONS = new Set([
   "otp_sent",
@@ -41,12 +34,16 @@ function categoryIndex(action: string): number {
   return 5;
 }
 
-export function buildCategoryBreakdown(breakdown: ActionCount[]) {
-  const totals = CATEGORY_LABELS.map(() => 0);
+export function buildCategoryBreakdown(
+  dict: Dict,
+  breakdown: ActionCount[],
+) {
+  const labels = dict.userActivity.categories;
+  const totals = labels.map(() => 0);
   for (const row of breakdown) {
     totals[categoryIndex(row.action)] += row.count;
   }
-  return CATEGORY_LABELS.map((label, index) => ({
+  return labels.map((label, index) => ({
     label,
     value: totals[index],
     color: ACTIVITY_CATEGORICAL[index],
