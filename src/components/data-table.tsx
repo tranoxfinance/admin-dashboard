@@ -11,10 +11,10 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { useDict } from "@/components/i18n-provider";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { ServerPagination } from "@/components/server-pagination";
 import {
   Table,
   TableBody,
@@ -24,7 +24,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { PAGE_SIZE } from "@/lib/pagination";
-import { cn } from "@/lib/utils";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -32,6 +31,8 @@ interface DataTableProps<TData, TValue> {
   searchPlaceholder?: string;
   emptyMessage?: string;
   onRowClick?: (row: TData) => void;
+  toolbar?: React.ReactNode;
+  serverPaged?: boolean;
 }
 
 export function DataTable<TData, TValue>({
@@ -40,6 +41,8 @@ export function DataTable<TData, TValue>({
   searchPlaceholder,
   emptyMessage,
   onRowClick,
+  toolbar,
+  serverPaged = false,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
@@ -54,32 +57,38 @@ export function DataTable<TData, TValue>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
+    ...(serverPaged ? {} : { getPaginationRowModel: getPaginationRowModel() }),
     initialState: { pagination: { pageSize: PAGE_SIZE } },
   });
 
   const rows = table.getRowModel().rows;
   const pageIndex = table.getState().pagination.pageIndex;
-  const pageCount = table.getPageCount();
   const filteredCount = table.getFilteredRowModel().rows.length;
-  const rangeStart = filteredCount === 0 ? 0 : pageIndex * table.getState().pagination.pageSize + 1;
-  const rangeEnd = Math.min(
-    filteredCount,
-    (pageIndex + 1) * table.getState().pagination.pageSize,
-  );
+  const showSearch = !serverPaged;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative max-w-xs">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={globalFilter}
-          onChange={(event) => setGlobalFilter(event.target.value)}
-          placeholder={searchPlaceholder ?? dict.common.search}
-          className="pl-8"
-        />
-      </div>
-      <div className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+      {showSearch || toolbar ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {showSearch ? (
+            <div className="relative w-full max-w-xs">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={globalFilter}
+                onChange={(event) => {
+                  setGlobalFilter(event.target.value);
+                  table.setPageIndex(0);
+                }}
+                placeholder={searchPlaceholder ?? dict.common.search}
+                aria-label={searchPlaceholder ?? dict.common.search}
+                className="pl-8"
+              />
+            </div>
+          ) : null}
+          {toolbar}
+        </div>
+      ) : null}
+      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -96,12 +105,13 @@ export function DataTable<TData, TValue>({
                           header.column.columnDef.header,
                           header.getContext(),
                         )}
-                        <ArrowUpDown
-                          className={cn(
-                            "size-3 text-muted-foreground",
-                            header.column.getIsSorted() && "text-foreground",
-                          )}
-                        />
+                        {header.column.getIsSorted() === "asc" ? (
+                          <ArrowUp className="size-3" />
+                        ) : header.column.getIsSorted() === "desc" ? (
+                          <ArrowDown className="size-3" />
+                        ) : (
+                          <ArrowUpDown className="size-3 text-muted-foreground" />
+                        )}
                       </button>
                     ) : (
                       flexRender(
@@ -144,32 +154,14 @@ export function DataTable<TData, TValue>({
           </TableBody>
         </Table>
       </div>
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>{dict.common.rangeOf(rangeStart, rangeEnd, filteredCount)}</span>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
-            <span className="px-2 tabular-nums">
-              {pageIndex + 1} / {pageCount}
-            </span>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      {serverPaged ? null : (
+        <ServerPagination
+          dict={dict}
+          page={pageIndex + 1}
+          total={filteredCount}
+          onPageChange={(target) => table.setPageIndex(target - 1)}
+        />
+      )}
     </div>
   );
 }

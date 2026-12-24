@@ -7,7 +7,7 @@ import { CampaignComposer } from "./campaign-composer";
 import { CampaignsHistoryTable } from "./campaigns-history-table";
 import { PageHeader } from "@/components/page-header";
 import { ServerPagination } from "@/components/server-pagination";
-import { PAGE_SIZE } from "@/lib/pagination";
+import { PAGE_SIZE, parsePage } from "@/lib/pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default async function EmailCampaignsPage({
@@ -16,7 +16,7 @@ export default async function EmailCampaignsPage({
   searchParams: Promise<{ page?: string; tab?: string }>;
 }) {
   const params = await searchParams;
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const page = parsePage(params.page);
   const dict = await getDict();
   const session = await getSession();
   const role = session?.role;
@@ -29,7 +29,6 @@ export default async function EmailCampaignsPage({
   const { items, total } = await adminApi<Paginated<EmailCampaignRow>>(
     `/admin/email-campaigns?page=${page}&limit=${PAGE_SIZE}`,
   );
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const showHistory = !canDraft || params.tab === "history";
 
   return (
@@ -62,7 +61,7 @@ export default async function EmailCampaignsPage({
           <ServerPagination
             dict={dict}
             page={page}
-            pageCount={pageCount}
+            total={total}
             hrefFor={(target) => `/email-campaigns?tab=history&page=${target}`}
           />
         </TabsContent>

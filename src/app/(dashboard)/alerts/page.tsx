@@ -78,7 +78,6 @@ export default async function AlertsPage({
     adminApi<Paginated<AdminAlert>>(`/admin/alerts?${query.toString()}`),
     adminApi<{ count: number }>("/admin/alerts/unread-count"),
   ]);
-  const pages = Math.max(1, Math.ceil(alerts.total / PAGE_SIZE));
   const filtered = Boolean(
     filters.category || filters.severity || filters.unread,
   );
@@ -150,7 +149,7 @@ export default async function AlertsPage({
       <ServerPagination
         dict={dict}
         page={filters.page}
-        pageCount={pages}
+        total={alerts.total}
         hrefFor={(page) => buildHref(filters, { page })}
       />
     </div>
