@@ -8,6 +8,7 @@ import type { AdminUserRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { USER_STATUS_KEYS, userStatusLabel } from "@/lib/user-status";
 import { useDict } from "@/components/i18n-provider";
+import { KYC_TIERS } from "@/lib/chart-colors";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
 import { TableSearch } from "@/components/table-search";
@@ -16,8 +17,6 @@ import { UserStatusBadge } from "@/components/user-status-badge";
 import { UserNotifyDialog } from "./user-notify-dialog";
 import { UserRestrictDialog } from "./user-restrict-dialog";
 import { UserStatusToggle } from "./user-status-toggle";
-
-const KYC_TIERS = [0, 1, 2];
 
 function buildColumns(
   dict: Dict,

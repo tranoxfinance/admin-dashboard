@@ -18,13 +18,25 @@ export const CATEGORICAL_LIGHT = [
 ];
 export const CATEGORICAL_DARK = ["#8fcbfd", "#a6d12a", "#f0b54a"];
 
-export const KYC_TIER_RAMP = ["#8fcbfd", CHART_COLORS.blue, CHART_COLORS.navy];
+export const KYC_TIER_RAMP = [
+  CHART_COLORS.muted,
+  "#8fcbfd",
+  CHART_COLORS.blue,
+  CHART_COLORS.navy,
+];
+
+export const MARKET_COLORS: Record<string, string> = {
+  CI: CHART_COLORS.gold,
+  NG: CHART_COLORS.green,
+};
+
+export const KYC_TIERS = [0, 1, 2, 3];
 
 export const ACTIVITY_CATEGORICAL = [
   CHART_COLORS.blue,
   CHART_COLORS.green,
   CHART_COLORS.gold,
-  CHART_COLORS.danger,
+  CHART_COLORS.sky,
   CHART_COLORS.navy,
   CHART_COLORS.muted,
 ];

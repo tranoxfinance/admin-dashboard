@@ -208,6 +208,7 @@ export const fr: Dict = {
       0: "Niveau 0 — Non vérifié",
       1: "Niveau 1 — Basique",
       2: "Niveau 2 — Complet",
+      3: "Niveau 3 — Renforcé",
     } as Record<number, string>,
     colCustomer: "Client",
     allTiers: "Tous les niveaux KYC",

@@ -199,6 +199,7 @@ export const en = {
       0: "Tier 0 — Unverified",
       1: "Tier 1 — Basic",
       2: "Tier 2 — Full",
+      3: "Tier 3 — Enhanced",
     } as Record<number, string>,
     colCustomer: "Customer",
     allTiers: "All KYC tiers",
