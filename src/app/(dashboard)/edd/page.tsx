@@ -5,6 +5,7 @@ import { getDict } from "@/lib/i18n/server";
 import type { EddSubmissionRow, Paginated } from "@/lib/types";
 import { EddTable } from "./edd-table";
 import { PageHeader } from "@/components/page-header";
+import { MAX_PAGE_SIZE, paginationQuery } from "@/lib/pagination";
 
 const STATUSES = ["pending", "approved", "rejected"];
 
@@ -25,13 +26,13 @@ export default async function EddPage({
       ? params.status
       : undefined;
   const dict = await getDict();
-  const query = new URLSearchParams({ page: "1", limit: "100" });
+  const query = paginationQuery(1, MAX_PAGE_SIZE);
   if (status) query.set("status", status);
 
   const [submissions, pending] = await Promise.all([
     adminApi<Paginated<EddSubmissionRow>>(`/admin/kyc/edd?${query.toString()}`),
     adminApi<Paginated<EddSubmissionRow>>(
-      "/admin/kyc/edd?page=1&limit=1&status=pending",
+      `/admin/kyc/edd?${paginationQuery(1, 1).toString()}&status=pending`,
     ),
   ]);
 

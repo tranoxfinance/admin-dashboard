@@ -10,7 +10,7 @@ import {
 import { adminApi } from "@/lib/admin-api";
 import { getSession } from "@/lib/admin-session";
 import { resolveDateRange } from "@/lib/date-range";
-import { formatCurrency } from "@/lib/format";
+import { EMPTY_VALUE, formatCurrency } from "@/lib/format";
 import { getDict } from "@/lib/i18n/server";
 import type {
   ActivityCurrencyTotal,
@@ -31,6 +31,7 @@ import {
   WARM_RAMP,
 } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
+import { TOP_TRANSACTIONS_LIMIT } from "@/lib/pagination";
 
 function deltaPercent(current: number, previous: number): number | null {
   if (previous === 0) {
@@ -85,7 +86,9 @@ export default async function OverviewPage({
   if (dateFrom) statsQuery.set("dateFrom", dateFrom);
   if (dateTo) statsQuery.set("dateTo", dateTo);
 
-  const topQuery = new URLSearchParams({ limit: "5" });
+  const topQuery = new URLSearchParams({
+    limit: String(TOP_TRANSACTIONS_LIMIT),
+  });
   if (topDateFrom) topQuery.set("dateFrom", topDateFrom);
   if (topDateTo) topQuery.set("dateTo", topDateTo);
 
@@ -232,7 +235,7 @@ export default async function OverviewPage({
             value={
               primaryVolume
                 ? formatCurrency(primaryVolume.volume, primaryVolume.currency)
-                : "—"
+                : EMPTY_VALUE
             }
             secondary={
               secondaryVolume
@@ -254,7 +257,7 @@ export default async function OverviewPage({
             value={
               primaryRevenue
                 ? formatCurrency(primaryRevenue.volume, primaryRevenue.currency)
-                : "—"
+                : EMPTY_VALUE
             }
             secondary={
               secondaryRevenue

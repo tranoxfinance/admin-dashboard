@@ -29,7 +29,7 @@ export function Sidebar({ email, role }: { email: string; role: AdminRole }) {
     <aside
       className={cn(
         "hidden shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 md:flex",
-        collapsed ? "w-[72px]" : "w-60",
+        collapsed ? "w-sidebar-collapsed" : "w-60",
       )}
     >
       <div

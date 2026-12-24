@@ -8,6 +8,7 @@ import { useTheme } from "@/components/theme-provider";
 import { formatCurrency } from "@/lib/format";
 import { useMounted } from "@/lib/use-mounted";
 import { CATEGORICAL_DARK, CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 const COMPACT = new Intl.NumberFormat("en", { notation: "compact" });
 
@@ -28,7 +29,7 @@ export function RevenueTrendChart({
       data={data}
       seriesLabel={`Revenue (${currency})`}
       color={color}
-      height={280}
+      height={CHART_HEIGHT.lg}
       formatValue={(value) => formatCurrency(String(value), currency)}
       formatTick={(value) => COMPACT.format(value)}
     />

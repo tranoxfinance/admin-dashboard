@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { humanizeAction } from "@/lib/activity";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { UserActivityRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -22,7 +22,7 @@ function buildColumns(dict: Dict): ColumnDef<UserActivityRow>[] {
         const name = [row.original.firstName, row.original.lastName]
           .filter(Boolean)
           .join(" ");
-        return name || "—";
+        return name || EMPTY_VALUE;
       },
     },
     {
@@ -49,7 +49,7 @@ function buildColumns(dict: Dict): ColumnDef<UserActivityRow>[] {
       accessorKey: "topAction",
       header: dict.userActivity.colMostFrequent,
       cell: ({ row }) =>
-        row.original.topAction ? humanizeAction(row.original.topAction) : "—",
+        row.original.topAction ? humanizeAction(row.original.topAction) : EMPTY_VALUE,
     },
     {
       accessorKey: "lastAction",
@@ -58,7 +58,7 @@ function buildColumns(dict: Dict): ColumnDef<UserActivityRow>[] {
         <span className="text-muted-foreground">
           {row.original.lastAction
             ? humanizeAction(row.original.lastAction)
-            : "—"}
+            : EMPTY_VALUE}
         </span>
       ),
     },

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { AmlFlag } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -50,7 +50,7 @@ function buildColumns(dict: Dict, canManage: boolean): ColumnDef<AmlFlag>[] {
       cell: ({ row }) => {
         const restriction = row.original.restriction;
         if (!restriction) {
-          return "—";
+          return EMPTY_VALUE;
         }
         return (
           <div className="flex items-center gap-2">

@@ -21,6 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UserActivityTable } from "./user-activity-table";
 import { CHART_COLORS } from "@/lib/chart-colors";
 import { PageHeader } from "@/components/page-header";
+import { EMPTY_VALUE } from "@/lib/format";
+import { TOP_BREAKDOWN_ITEMS } from "@/lib/pagination";
+import { CHART_HEIGHT } from "@/lib/charts";
 
 const STAT_COLORS = {
   active: CHART_COLORS.blue,
@@ -84,7 +87,7 @@ export default async function UserActivityPage({
 
   const categorySegments = buildCategoryBreakdown(stats.actionBreakdown);
 
-  const topActionItems = stats.actionBreakdown.slice(0, 6).map((row) => ({
+  const topActionItems = stats.actionBreakdown.slice(0, TOP_BREAKDOWN_ITEMS).map((row) => ({
     label: humanizeAction(row.action),
     value: row.count,
   }));
@@ -135,7 +138,7 @@ export default async function UserActivityPage({
             <StatCard
               icon={Flame}
               label={dict.userActivity.statTopAction}
-              value={topAction ? humanizeAction(topAction.action) : "—"}
+              value={topAction ? humanizeAction(topAction.action) : EMPTY_VALUE}
               secondary={
                 topAction
                   ? dict.userActivity.topActionSecondary(
@@ -157,7 +160,7 @@ export default async function UserActivityPage({
                 data={dailyActiveData}
                 seriesLabel={dict.userActivity.activeUsersSeries}
                 color={STAT_COLORS.active}
-                height={280}
+                height={CHART_HEIGHT.lg}
               />
             </InsightCard>
             <InsightCard

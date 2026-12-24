@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MessageSquareText } from "lucide-react";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { RestrictionAppealRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -33,7 +33,7 @@ function buildColumns(
       accessorFn: (row) => row.restriction?.reference ?? "",
       cell: ({ row }) => (
         <span className="font-medium">
-          {row.original.restriction?.reference ?? "—"}
+          {row.original.restriction?.reference ?? EMPTY_VALUE}
         </span>
       ),
     },
@@ -47,12 +47,12 @@ function buildColumns(
       cell: ({ row }) => {
         const user = row.original.user;
         if (!user) {
-          return "—";
+          return EMPTY_VALUE;
         }
         const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
         return (
           <div className="flex flex-col">
-            <span>{name || "—"}</span>
+            <span>{name || EMPTY_VALUE}</span>
             <span className="text-xs text-muted-foreground">{user.phone}</span>
           </div>
         );

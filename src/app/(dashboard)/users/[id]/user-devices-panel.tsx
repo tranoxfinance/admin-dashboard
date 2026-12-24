@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ShieldOff } from "lucide-react";
 import { toast } from "sonner";
 import { revokeDeviceAction } from "@/actions/admin";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import { describeApiError } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
 import type { KnownDeviceRow } from "@/lib/types";
@@ -92,7 +92,7 @@ export function UserDevicesPanel({
                 </Badge>
               </TableCell>
               <TableCell className="whitespace-nowrap">
-                {device.lastIp ?? "—"}
+                {device.lastIp ?? EMPTY_VALUE}
               </TableCell>
               <TableCell className="whitespace-nowrap">
                 {formatDate(device.firstSeenAt, dict.common.dateLocale)}

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
-import { formatDate } from "@/lib/format";
+import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { AccountRestrictionRow } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
@@ -32,12 +32,12 @@ function buildColumns(
       cell: ({ row }) => {
         const user = row.original.user;
         if (!user) {
-          return "—";
+          return EMPTY_VALUE;
         }
         const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
         return (
           <div className="flex flex-col">
-            <span>{name || "—"}</span>
+            <span>{name || EMPTY_VALUE}</span>
             <span className="text-xs text-muted-foreground">{user.phone}</span>
           </div>
         );
@@ -88,7 +88,7 @@ function buildColumns(
       cell: ({ row }) => {
         const appeal = row.original.appeal;
         if (!appeal) {
-          return "—";
+          return EMPTY_VALUE;
         }
         return (
           <Badge variant="secondary">

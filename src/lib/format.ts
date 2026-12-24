@@ -1,3 +1,11 @@
+export const EMPTY_VALUE = "—";
+export const SHORT_ID_LENGTH = 8;
+export const USER_AGENT_PREVIEW_LENGTH = 40;
+
+export function shortId(id: string | null | undefined): string {
+  return id ? id.slice(0, SHORT_ID_LENGTH) : EMPTY_VALUE;
+}
+
 export function formatCurrency(amount: string, currency: string): string {
   const value = Number(amount);
   if (currency === "XOF") {
@@ -52,6 +60,6 @@ export function summarizeUserAgent(userAgent: string | null): string | null {
   if (!userAgent) return null;
   const browser = BROWSERS.find(([pattern]) => pattern.test(userAgent))?.[1];
   const system = SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1];
-  if (!browser && !system) return userAgent.slice(0, 40);
+  if (!browser && !system) return userAgent.slice(0, USER_AGENT_PREVIEW_LENGTH);
   return [browser, system].filter(Boolean).join(" · ");
 }

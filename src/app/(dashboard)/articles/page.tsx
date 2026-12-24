@@ -8,6 +8,7 @@ import type { ArticleRow, Paginated } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ArticlesTable } from "./articles-table";
 import { PageHeader } from "@/components/page-header";
+import { MAX_PAGE_SIZE, paginationQuery } from "@/lib/pagination";
 
 export default async function ArticlesPage({
   searchParams,
@@ -30,11 +31,11 @@ export default async function ArticlesPage({
 
   const [articlesPage, allCount, publishedCount] = await Promise.all([
     adminApi<Paginated<ArticleRow>>(
-      `/admin/articles?page=1&limit=50${status ? `&status=${status}` : ""}`,
+      `/admin/articles?${paginationQuery(1, MAX_PAGE_SIZE).toString()}${status ? `&status=${status}` : ""}`,
     ),
-    adminApi<Paginated<ArticleRow>>("/admin/articles?page=1&limit=1"),
+    adminApi<Paginated<ArticleRow>>(`/admin/articles?${paginationQuery(1, 1).toString()}`),
     adminApi<Paginated<ArticleRow>>(
-      "/admin/articles?page=1&limit=1&status=published",
+      `/admin/articles?${paginationQuery(1, 1).toString()}&status=published`,
     ),
   ]);
 
