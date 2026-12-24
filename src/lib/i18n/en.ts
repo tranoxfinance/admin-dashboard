@@ -201,6 +201,9 @@ export const en = {
       2: "Tier 2 — Full",
       3: "Tier 3 — Enhanced",
     } as Record<number, string>,
+    deactivateConfirmTitle: "Deactivate this customer?",
+    deactivateConfirmDescription:
+      "They are signed out and cannot use the app until an admin turns the account back on.",
     colCustomer: "Customer",
     allTiers: "All KYC tiers",
     emptyFiltered: "No users match these filters.",
@@ -1152,6 +1155,9 @@ export const en = {
     },
   },
   admins: {
+    deactivateConfirmTitle: (email: string) => `Deactivate ${email}?`,
+    deactivateConfirmDescription:
+      "This admin is signed out and cannot sign in until the account is turned back on.",
     title: "Admins",
     subtitle: (total: number) =>
       `${total} admin account${total === 1 ? "" : "s"}`,

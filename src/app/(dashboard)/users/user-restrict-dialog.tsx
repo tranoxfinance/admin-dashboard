@@ -1,5 +1,6 @@
 "use client";
 
+import { ShieldAlert } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createRestrictionAction } from "@/actions/admin";
@@ -27,7 +28,13 @@ import {
 
 const REASON_VALUES = ["fraud_suspicion", "compliance_review", "other"] as const;
 
-export function UserRestrictDialog({ userId }: { userId: string }) {
+export function UserRestrictDialog({
+  userId,
+  compact = false,
+}: {
+  userId: string;
+  compact?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [level, setLevel] = useState<"restricted" | "suspended">("restricted");
   const [reason, setReason] = useState<(typeof REASON_VALUES)[number]>(
@@ -59,8 +66,17 @@ export function UserRestrictDialog({ userId }: { userId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>
-        {dict.users.restrict}
+      <DialogTrigger
+        render={
+          <Button
+            size={compact ? "icon-sm" : "sm"}
+            variant="outline"
+            aria-label={dict.users.restrict}
+            title={compact ? dict.users.restrict : undefined}
+          />
+        }
+      >
+        {compact ? <ShieldAlert /> : dict.users.restrict}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

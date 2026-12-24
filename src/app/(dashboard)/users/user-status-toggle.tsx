@@ -1,5 +1,7 @@
 "use client";
 
+import { Power } from "lucide-react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { setUserActiveAction } from "@/actions/admin";
@@ -10,34 +12,57 @@ import { Button } from "@/components/ui/button";
 export function UserStatusToggle({
   userId,
   isActive,
+  compact = false,
 }: {
   userId: string;
   isActive: boolean;
+  compact?: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const dict = useDict();
 
-  function handleClick() {
-    startTransition(async () => {
-      const result = await setUserActiveAction(userId, !isActive);
-      if (result.ok) {
-        toast.success(
-          isActive ? dict.users.userDeactivated : dict.users.userActivated,
-        );
-      } else {
-        toast.error(describeApiError(dict, result.error));
-      }
+  function toggle(): Promise<boolean> {
+    return new Promise((resolve) => {
+      startTransition(async () => {
+        const result = await setUserActiveAction(userId, !isActive);
+        if (result.ok) {
+          toast.success(
+            isActive ? dict.users.userDeactivated : dict.users.userActivated,
+          );
+        } else {
+          toast.error(describeApiError(dict, result.error));
+        }
+        resolve(result.ok);
+      });
     });
   }
 
-  return (
+  const label = isActive ? dict.users.deactivate : dict.users.activate;
+  const button = (
     <Button
-      size="sm"
+      size={compact ? "icon-sm" : "sm"}
       variant={isActive ? "destructive" : "outline"}
       disabled={isPending}
-      onClick={handleClick}
+      aria-label={label}
+      title={compact ? label : undefined}
+      onClick={isActive ? undefined : () => void toggle()}
     >
-      {isActive ? dict.users.deactivate : dict.users.activate}
+      {compact ? <Power /> : label}
     </Button>
+  );
+
+  if (!isActive) {
+    return button;
+  }
+
+  return (
+    <ConfirmDialog
+      trigger={button}
+      title={dict.users.deactivateConfirmTitle}
+      description={dict.users.deactivateConfirmDescription}
+      confirmLabel={dict.users.deactivate}
+      destructive
+      onConfirm={toggle}
+    />
   );
 }

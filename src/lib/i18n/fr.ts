@@ -210,6 +210,9 @@ export const fr: Dict = {
       2: "Niveau 2 — Complet",
       3: "Niveau 3 — Renforcé",
     } as Record<number, string>,
+    deactivateConfirmTitle: "Désactiver ce client ?",
+    deactivateConfirmDescription:
+      "Le client est déconnecté et ne peut plus utiliser l'application jusqu'à sa réactivation par un administrateur.",
     colCustomer: "Client",
     allTiers: "Tous les niveaux KYC",
     emptyFiltered: "Aucun utilisateur ne correspond à ces filtres.",
@@ -1171,6 +1174,9 @@ export const fr: Dict = {
     },
   },
   admins: {
+    deactivateConfirmTitle: (email: string) => `Désactiver ${email} ?`,
+    deactivateConfirmDescription:
+      "Cet administrateur est déconnecté et ne peut plus se connecter jusqu'à la réactivation du compte.",
     title: "Administrateurs",
     subtitle: (total: number) =>
       `${total} compte${total === 1 ? "" : "s"} administrateur${total === 1 ? "" : "s"}`,
