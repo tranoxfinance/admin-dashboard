@@ -641,9 +641,9 @@ export const en = {
       other: "Other",
     } as Record<string, string>,
     appealStatus: {
-      pending: "pending",
-      approved: "approved",
-      rejected: "rejected",
+      pending: "Pending",
+      approved: "Approved",
+      rejected: "Rejected",
     } as Record<string, string>,
     lift: "Lift",
     escalate: "Escalate",
@@ -1007,6 +1007,7 @@ export const en = {
     mediaAfterCreate: "Create the article first to attach a cover and media.",
   },
   faq: {
+    allLanguages: "All languages",
     title: "FAQ",
     subtitle: (total: number, published: number) =>
       `${total} entr${total === 1 ? "y" : "ies"} · ${published} published`,

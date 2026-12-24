@@ -653,9 +653,9 @@ export const fr: Dict = {
       other: "Autre",
     } as Record<string, string>,
     appealStatus: {
-      pending: "en attente",
-      approved: "approuvé",
-      rejected: "rejeté",
+      pending: "En attente",
+      approved: "Approuvé",
+      rejected: "Rejeté",
     } as Record<string, string>,
     lift: "Lever",
     escalate: "Escalader",
@@ -1022,6 +1022,7 @@ export const fr: Dict = {
       "Créez d'abord l'article pour ajouter une couverture et des médias.",
   },
   faq: {
+    allLanguages: "Toutes les langues",
     title: "FAQ",
     subtitle: (total: number, published: number) =>
       `${total} entrée${total === 1 ? "" : "s"} · ${published} publiée${published === 1 ? "" : "s"}`,
