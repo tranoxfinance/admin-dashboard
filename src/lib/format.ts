@@ -1,6 +1,7 @@
 export const EMPTY_VALUE = "—";
 export const SHORT_ID_LENGTH = 8;
 export const USER_AGENT_PREVIEW_LENGTH = 40;
+export const VOLUME_SEPARATOR = " · ";
 export const DISPLAY_TIME_ZONE = "Africa/Lagos";
 export const CALENDAR_DAY_TIME_ZONE = "UTC";
 
@@ -42,7 +43,7 @@ export function formatVolumeSummary(
   }
   return totals
     .map((entry) => formatCurrency(entry.volume, entry.currency))
-    .join(" · ");
+    .join(VOLUME_SEPARATOR);
 }
 
 const BROWSERS: [RegExp, string][] = [

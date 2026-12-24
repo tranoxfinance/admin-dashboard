@@ -212,6 +212,7 @@ export default async function OverviewPage({
             label={dict.overview.totalActiveUsers}
             value={stats.activeUsers.toLocaleString()}
             delta={activeUsersDelta}
+            deltaLabel={dict.common.inLastPeriod}
             color={STAT_COLORS.activeUsers}
           />
         </Link>
@@ -221,6 +222,7 @@ export default async function OverviewPage({
             label={dict.overview.newUsers}
             value={stats.newUsers.toLocaleString()}
             delta={newUsersDelta}
+            deltaLabel={dict.common.inLastPeriod}
             sparkline={{ data: userGrowthSparkline, dataKey: "count" }}
             color={STAT_COLORS.newUsers}
           />
@@ -266,6 +268,7 @@ export default async function OverviewPage({
                 : undefined
             }
             delta={transactionDelta}
+            deltaLabel={dict.common.inLastPeriod}
             color={STAT_COLORS.revenue}
           />
         </Link>

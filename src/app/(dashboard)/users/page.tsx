@@ -161,6 +161,7 @@ export default async function UsersPage({
               label={dict.users.newUsers}
               value={stats.newUsers.toLocaleString()}
               delta={newUsersDelta}
+              deltaLabel={dict.common.inLastPeriod}
               sparkline={{ data: growthSparkline, dataKey: "count" }}
               color={STAT_COLORS.new}
             />

@@ -45,6 +45,7 @@ export const en = {
     filters: "Filters",
     clearFilters: "Clear filters",
     clearSearch: "Clear search",
+    inLastPeriod: "in last period",
     allStatuses: "All statuses",
   },
   errors: {

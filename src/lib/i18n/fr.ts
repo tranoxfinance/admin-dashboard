@@ -46,6 +46,7 @@ export const fr: Dict = {
     filters: "Filtres",
     clearFilters: "Effacer les filtres",
     clearSearch: "Effacer la recherche",
+    inLastPeriod: "sur la période précédente",
     allStatuses: "Tous les statuts",
   },
   errors: {

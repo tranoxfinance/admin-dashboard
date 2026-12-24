@@ -117,6 +117,7 @@ export default async function UserActivityPage({
               label={dict.userActivity.statActive}
               value={stats.activeUsers.toLocaleString()}
               delta={activeDelta}
+              deltaLabel={dict.common.inLastPeriod}
               color={STAT_COLORS.active}
             />
             <StatCard
