@@ -6,6 +6,7 @@ import { EMPTY_VALUE, formatDate } from "@/lib/format";
 import type { ActivityItem, KoraApiLog } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
+import { describeFailure } from "@/lib/activity-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -119,7 +120,10 @@ export function ActivityDetailsDialog({ item }: { item: ActivityItem }) {
         <div className="flex flex-col gap-2">
           <DetailLine label="ID" value={item.id} />
           {item.failureReason ? (
-            <DetailLine label={t.failureReason} value={item.failureReason} />
+            <DetailLine
+              label={t.failureReason}
+              value={describeFailure(dict, item.failureReason)}
+            />
           ) : null}
           {item.koraReference ? (
             <DetailLine label={t.koraReference} value={item.koraReference} />

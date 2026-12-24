@@ -7,6 +7,7 @@ import { EMPTY_VALUE, formatCurrency, formatDate } from "@/lib/format";
 import type { ActivityItem, RiskLevel } from "@/lib/types";
 import type { Dict } from "@/lib/i18n";
 import { useDict } from "@/components/i18n-provider";
+import { describeFailure } from "@/lib/activity-status";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/data-table";
 import { ActivityDetailsDialog } from "./activity-details-dialog";
@@ -23,6 +24,7 @@ const STATUS_VARIANT: Record<
   pending: "info",
   processing: "info",
   on_hold: "warning",
+  cancelled: "outline",
 };
 
 export const ACTIVITY_TYPES = ["transfer", "topup", "withdrawal"] as const;
@@ -32,6 +34,7 @@ export const ACTIVITY_STATUSES = [
   "processing",
   "on_hold",
   "failed",
+  "cancelled",
   "reversed",
 ] as const;
 
@@ -52,6 +55,7 @@ export function activityStatusOptions(dict: Dict) {
     processing: t.statusProcessing,
     on_hold: t.statusOnHold,
     failed: t.statusFailed,
+    cancelled: t.statusCancelled,
     reversed: t.statusReversed,
   };
   return ACTIVITY_STATUSES.map((value) => ({ value, label: labels[value] }));
@@ -158,7 +162,7 @@ function buildColumns(
               (row.original.status === "failed" ||
                 row.original.status === "reversed") ? (
               <span className="max-w-xs text-wrap text-xs text-muted-foreground">
-                {row.original.failureReason}
+                {describeFailure(dict, row.original.failureReason)}
               </span>
             ) : null}
           </div>

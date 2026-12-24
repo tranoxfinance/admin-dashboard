@@ -47,6 +47,7 @@ export const STATUS_COLORS: Record<string, string> = {
   held: CHART_COLORS.gold,
   failed: CHART_COLORS.danger,
   reversed: CHART_COLORS.coral,
+  cancelled: CHART_COLORS.muted,
 };
 
 export const RISK_LEVEL_COLORS: Record<"low" | "medium" | "high", string> = {
