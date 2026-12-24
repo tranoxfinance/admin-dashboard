@@ -50,6 +50,7 @@
   --color-brand: #0d8fd2;
   --color-brand-bright: #8fcbfd;
   --color-navy: #00407a;
+  --color-navy-deep: #031a33;
   --color-green: #95c015;
   --color-gold: #e9a028;
   --radius-sm: calc(var(--radius) * 0.6);
@@ -151,4 +152,58 @@
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
+}
+@keyframes atlas-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes atlas-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atlas-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.atlas-enter {
+  animation: atlas-enter 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.atlas-arc {
+  stroke-dasharray: 1;
+  animation: atlas-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.6s both;
+}
+
+.atlas-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atlas-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-enter,
+  .atlas-arc,
+  .atlas-ping {
+    animation: none;
+  }
 }
