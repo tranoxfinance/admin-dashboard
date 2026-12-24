@@ -1254,6 +1254,11 @@ export const fr: Dict = {
     statusRewarded: "Récompense versée",
   },
   auth: {
+    consoleEyebrow: "Opérations Tranox",
+    consoleTitle: "Chaque transfert entre Abidjan et Lagos, au même endroit",
+    consoleDescription:
+      "Gérez les clients, suivez les transferts et vérifiez la conformité depuis une seule console.",
+    consoleFooter: (year: number) => `© ${year} Tranox. Usage interne uniquement.`,
     signInTitle: "Connexion",
     signInDescription: "Saisissez vos identifiants administrateur",
     email: "Email",
