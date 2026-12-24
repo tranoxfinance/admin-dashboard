@@ -14,7 +14,12 @@ import { AreaTrendChart } from "@/components/charts/area-trend-chart";
 import { BarList } from "@/components/charts/bar-list";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UrlTabs } from "@/components/url-tabs";
+import { ServerPagination } from "@/components/server-pagination";
+import { hrefWith, paginationQuery, parsePage } from "@/lib/pagination";
+import { CHART_HEIGHT } from "@/lib/charts";
+import { EMPTY_VALUE } from "@/lib/format";
 import { CHART_COLORS, KYC_TIER_RAMP } from "@/lib/chart-colors";
 import { UsersTable } from "./users-table";
 import { PageHeader } from "@/components/page-header";
@@ -36,7 +41,14 @@ function deltaPercent(current: number, previous: number): number | null {
 export default async function UsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{
+    period?: string;
+    view?: string;
+    page?: string;
+    q?: string;
+    tier?: string;
+    status?: string;
+  }>;
 }) {
   const params = await searchParams;
   const dict = await getDict();
@@ -53,8 +65,16 @@ export default async function UsersPage({
   if (dateFrom) statsQuery.set("dateFrom", dateFrom);
   if (dateTo) statsQuery.set("dateTo", dateTo);
 
+  const page = parsePage(params.page);
+  const usersQuery = paginationQuery(page);
+  if (params.q) usersQuery.set("search", params.q);
+  if (params.tier) usersQuery.set("kycTier", params.tier);
+  if (params.status) usersQuery.set("status", params.status);
+  const filtered = Boolean(params.q || params.tier || params.status);
+  const defaultTab = filtered ? "users" : "analytics";
+
   const [data, stats, snapshot] = await Promise.all([
-    adminApi<Paginated<AdminUserRow>>("/admin/users?page=1&limit=50"),
+    adminApi<Paginated<AdminUserRow>>(`/admin/users?${usersQuery.toString()}`),
     adminApi<OverviewStats>(`/admin/overview/stats?${statsQuery.toString()}`),
     adminApi<OverviewStats>("/admin/overview/stats"),
   ]);
@@ -101,7 +121,7 @@ export default async function UsersPage({
       <PageHeader
         title={dict.users.title}
         description={dict.users.subtitle(
-          data.total.toLocaleString(),
+          snapshot.totalUsers.toLocaleString(),
           marketItems.length,
         )}
         actions={
@@ -122,7 +142,7 @@ export default async function UsersPage({
         }
       />
 
-      <Tabs defaultValue="analytics">
+      <UrlTabs defaultValue={defaultTab}>
         <TabsList>
           <TabsTrigger value="analytics">{dict.common.analytics}</TabsTrigger>
           <TabsTrigger value="users">{dict.users.tabUsers}</TabsTrigger>
@@ -154,7 +174,7 @@ export default async function UsersPage({
             <StatCard
               icon={Globe2}
               label={dict.users.largestMarket}
-              value={topMarket?.label ?? "—"}
+              value={topMarket?.label ?? EMPTY_VALUE}
               secondary={
                 topMarket
                   ? dict.users.marketSecondary(topMarket.value.toLocaleString())
@@ -174,7 +194,7 @@ export default async function UsersPage({
                 data={growthData}
                 seriesLabel={dict.users.newUsersSeries}
                 color={STAT_COLORS.new}
-                height={280}
+                height={CHART_HEIGHT.lg}
               />
             </InsightCard>
             <InsightCard
@@ -193,10 +213,22 @@ export default async function UsersPage({
           </div>
         </TabsContent>
 
-        <TabsContent value="users">
-          <UsersTable data={data.items} canManage={canManage} />
+        <TabsContent value="users" className="flex flex-col gap-4">
+          <UsersTable
+            data={data.items}
+            canManage={canManage}
+            filtered={filtered}
+          />
+          <ServerPagination
+            dict={dict}
+            page={page}
+            total={data.total}
+            hrefFor={(target) =>
+              hrefWith("/users", { ...params, view: "users" }, { page: target })
+            }
+          />
         </TabsContent>
-      </Tabs>
+      </UrlTabs>
     </div>
   );
 }
