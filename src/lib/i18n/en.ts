@@ -50,6 +50,11 @@ export const en = {
   },
   errors: {
     CAMPAIGN_CONTENT_MISSING: "Write at least one language version before sending.",
+    CAMPAIGN_SCHEDULE_INVALID:
+      "Choose a send time between 5 minutes and 29 days from now.",
+    CAMPAIGN_NOT_FOUND: "This campaign no longer exists.",
+    CAMPAIGN_NOT_CANCELLABLE:
+      "This campaign has already started or ended, so it cannot be cancelled.",
     EMAIL_IMAGE_INVALID: "Upload a JPG, PNG or WebP image under 10 MB.",
     CAMPAIGN_AUDIENCE_EMPTY: "No customers match this audience yet.",
     EMAIL_SEND_FAILED: "The email could not be sent. Try again in a moment.",
@@ -697,6 +702,54 @@ export const en = {
     empty: "No notifications sent yet.",
   },
   emailCampaigns: {
+    layoutTitle: "Layout",
+    layoutImage: "Image card",
+    layoutStandard: "Text and image",
+    layoutImageHint:
+      "One designed image carries the whole message, with the words built in. Best for greetings and seasonal news.",
+    layoutStandardHint:
+      "A headline, a picture and written text. Best for product news.",
+    cardTitle: "Card image",
+    cardImageHint:
+      "Put all the words in the image. Use a PNG or JPG about 1200 pixels wide.",
+    cardAltHint:
+      "Write out the words in the image. Some inboxes hide pictures until the reader allows them.",
+    underImageTitle: "Under the image",
+    underImageHint: "Optional. A short line, a button and small print.",
+    previewEmptyImage:
+      "Add the subject, the card image and its description to see the preview.",
+    scheduleTitle: "When to send",
+    sendNow: "Send now",
+    sendLater: "Schedule",
+    scheduleAt: "Date and time (West Africa Time, GMT+1)",
+    scheduleHint: "Pick a time at least 5 minutes from now and within 29 days.",
+    schedule: (count: string) => `Schedule for ${count} customers`,
+    confirmScheduleTitle: (count: string, when: string) =>
+      `Send this email to ${count} customers on ${when}?`,
+    confirmScheduleDescription:
+      "You can cancel it from the campaign list until it starts going out. Send yourself a test first.",
+    confirmSchedule: "Schedule campaign",
+    scheduledToast: (when: string) => `Campaign scheduled for ${when}`,
+    statusScheduled: "Scheduled",
+    statusCancelled: "Cancelled",
+    scheduledFor: (when: string) => `Goes out ${when}`,
+    view: "View",
+    backToList: "All campaigns",
+    detailStats: "Delivery",
+    statAudience: "Audience",
+    statRecipients: "Recipients",
+    statDelivered: "Delivered",
+    statFailed: "Failed",
+    statCreated: "Created",
+    statScheduled: "Scheduled for",
+    statCompleted: "Finished",
+    statCancelled: "Cancelled",
+    noVersion: "This campaign has no version in this language.",
+    cancelCampaign: "Cancel campaign",
+    cancelConfirmTitle: "Cancel this scheduled campaign?",
+    cancelConfirmDescription:
+      "No customer gets it. To send it later, write it again as a new campaign.",
+    cancelledToast: "Campaign cancelled",
     title: "Email campaigns",
     subtitle:
       "Write product news, preview it and send it to customers who get product emails.",
@@ -773,7 +826,7 @@ export const en = {
       "It starts going out straight away and cannot be stopped or recalled. Send yourself a test first.",
     confirmSend: "Send campaign",
     queued: "Campaign queued",
-    historyTitle: "Sent campaigns",
+    historyTitle: "All campaigns",
     colSubject: "Subject",
     colAudience: "Audience",
     colRecipients: "Recipients",

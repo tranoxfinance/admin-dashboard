@@ -12,12 +12,19 @@ import {
   uploadEmailCampaignImageAction,
 } from "@/actions/admin";
 import { describeApiError } from "@/lib/i18n";
+import {
+  isScheduleAllowed,
+  scheduleFromInput,
+  scheduleInputValue,
+} from "@/lib/campaigns";
+import { formatDate } from "@/lib/format";
 import type {
   EmailCampaignAction,
   EmailCampaignAudience,
   EmailCampaignContent,
   EmailCampaignCountry,
   EmailCampaignImage,
+  EmailCampaignLayout,
   EmailCampaignLocale,
   EmailCampaignVersion,
   EmailCampaignVersions,
@@ -47,6 +54,10 @@ const UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 const UPLOAD_DIRECT_BYTES = 3.5 * 1024 * 1024;
 const UPLOAD_MAX_WIDTH = 2400;
 const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const LAYOUTS: EmailCampaignLayout[] = ["image", "standard"];
+const DEFAULT_LAYOUT: EmailCampaignLayout = "image";
+
+type SendTiming = "now" | "later";
 
 interface ModuleDraft {
   eyebrow: string;
@@ -173,7 +184,25 @@ function imageOf(
     : undefined;
 }
 
-function toContent(draft: Draft, sizes: ImageSizes): EmailCampaignContent {
+function toImageContent(draft: Draft, sizes: ImageSizes): EmailCampaignContent {
+  return {
+    layout: "image",
+    heroImage: imageOf(draft.heroUrl, draft.heroAlt, sizes),
+    paragraphs: paragraphsOf(draft.text),
+    action: actionOf(draft.actionLabel, draft.actionUrl),
+    finePrint: optional(draft.finePrint),
+    preheader: optional(draft.preheader),
+  };
+}
+
+function toContent(
+  draft: Draft,
+  sizes: ImageSizes,
+  layout: EmailCampaignLayout,
+): EmailCampaignContent {
+  if (layout === "image") {
+    return toImageContent(draft, sizes);
+  }
   const bullets = linesOf(draft.bullets);
   const modules = draft.modules
     .map((module) => ({
@@ -187,6 +216,7 @@ function toContent(draft: Draft, sizes: ImageSizes): EmailCampaignContent {
       (module) => module.eyebrow && module.title && module.paragraphs.length,
     );
   return {
+    layout: "standard",
     eyebrow: draft.eyebrow.trim(),
     headline: draft.headline.trim(),
     headlineAccent: optional(draft.headlineAccent),
@@ -203,11 +233,23 @@ function toContent(draft: Draft, sizes: ImageSizes): EmailCampaignContent {
   };
 }
 
-function toVersion(draft: Draft, sizes: ImageSizes): EmailCampaignVersion {
-  return { subject: draft.subject.trim(), content: toContent(draft, sizes) };
+function toVersion(
+  draft: Draft,
+  sizes: ImageSizes,
+  layout: EmailCampaignLayout,
+): EmailCampaignVersion {
+  return {
+    subject: draft.subject.trim(),
+    content: toContent(draft, sizes, layout),
+  };
 }
 
-function isComplete(draft: Draft): boolean {
+function isComplete(draft: Draft, layout: EmailCampaignLayout): boolean {
+  if (layout === "image") {
+    return Boolean(
+      draft.subject.trim() && draft.heroUrl.trim() && draft.heroAlt.trim(),
+    );
+  }
   return Boolean(
     draft.subject.trim() &&
     draft.eyebrow.trim() &&
@@ -438,6 +480,9 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
   const t = dict.emailCampaigns;
   const [country, setCountry] = useState<EmailCampaignCountry | undefined>();
   const [active, setActive] = useState<EmailCampaignLocale>("en");
+  const [layout, setLayout] = useState<EmailCampaignLayout>(DEFAULT_LAYOUT);
+  const [timing, setTiming] = useState<SendTiming>("now");
+  const [scheduleInput, setScheduleInput] = useState("");
   const [drafts, setDrafts] =
     useState<Record<EmailCampaignLocale, Draft>>(EMPTY_DRAFTS);
   const [audienceState, setAudienceState] = useState<{
@@ -465,12 +510,30 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
     [drafts],
   );
   const sizes = useImageSizes(imageUrls);
-  const activeComplete = isComplete(draft);
-  const activeVersion = useMemo(() => toVersion(draft, sizes), [draft, sizes]);
+
+  function imageError(url: string): string | undefined {
+    return url.trim() && sizes[url.trim()] === null
+      ? t.imageInvalid
+      : undefined;
+  }
+  const activeComplete =
+    isComplete(draft, layout) && !imageError(draft.heroUrl);
+  const activeVersion = useMemo(
+    () => toVersion(draft, sizes, layout),
+    [draft, sizes, layout],
+  );
   const included = LOCALES.filter((locale) => !isBlank(drafts[locale]));
   const allIncludedComplete = included.every((locale) =>
-    isComplete(drafts[locale]),
+    isComplete(drafts[locale], layout),
   );
+  const scheduledAt =
+    timing === "later" ? scheduleFromInput(scheduleInput) : null;
+  const scheduleValid =
+    timing === "now" ||
+    (scheduledAt !== null && isScheduleAllowed(scheduledAt));
+  const scheduledLabel = scheduledAt
+    ? formatDate(scheduledAt.toISOString(), dict.common.dateLocale)
+    : "";
 
   const audienceKey = country ?? ALL_COUNTRIES;
   const counts =
@@ -545,12 +608,6 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
     }));
   }
 
-  function imageError(url: string): string | undefined {
-    return url.trim() && sizes[url.trim()] === null
-      ? t.imageInvalid
-      : undefined;
-  }
-
   function handleTranslate() {
     const from = drafts[source];
     const texts: string[] = [];
@@ -609,13 +666,19 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
   async function handleSend(): Promise<boolean> {
     const versions: EmailCampaignVersions = {};
     for (const locale of included) {
-      versions[locale] = toVersion(drafts[locale], sizes);
+      versions[locale] = toVersion(drafts[locale], sizes, layout);
     }
-    const result = await sendEmailCampaignAction({ country, versions });
+    const result = await sendEmailCampaignAction({
+      country,
+      versions,
+      scheduledAt: scheduledAt?.toISOString(),
+    });
     if (result.ok) {
-      toast.success(t.queued);
+      toast.success(scheduledAt ? t.scheduledToast(scheduledLabel) : t.queued);
       setDrafts(EMPTY_DRAFTS);
       setPreviewState(null);
+      setTiming("now");
+      setScheduleInput("");
       return true;
     }
     toast.error(describeApiError(dict, result.error));
@@ -629,7 +692,11 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
       : null;
   const previewFailed = previewState?.locale === active && previewState.failed;
   const canSubmit =
-    included.length > 0 && allIncludedComplete && Boolean(total);
+    included.length > 0 &&
+    allIncludedComplete &&
+    Boolean(total) &&
+    scheduleValid;
+  const isImageLayout = layout === "image";
 
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -669,6 +736,28 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
             ) : null}
             <p className="text-xs text-muted-foreground">{t.audienceHint}</p>
           </div>
+
+          <Separator />
+
+          <section className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">{t.layoutTitle}</h3>
+            <Segmented>
+              {LAYOUTS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={segmentClassName(layout === value)}
+                  aria-pressed={layout === value}
+                  onClick={() => setLayout(value)}
+                >
+                  {value === "image" ? t.layoutImage : t.layoutStandard}
+                </button>
+              ))}
+            </Segmented>
+            <p className="text-xs text-muted-foreground">
+              {isImageLayout ? t.layoutImageHint : t.layoutStandardHint}
+            </p>
+          </section>
 
           <Separator />
 
@@ -740,217 +829,291 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
 
           <Separator />
 
-          <section className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold">{t.heroTitle}</h3>
-            <TextField
-              id={`campaign-${active}-eyebrow`}
-              label={t.eyebrow}
-              value={draft.eyebrow}
-              maxLength={40}
-              placeholder={t.eyebrowPlaceholder}
-              onChange={(value) => update("eyebrow", value)}
-            />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField
-                id={`campaign-${active}-headline`}
-                label={t.headline}
-                value={draft.headline}
-                maxLength={80}
-                onChange={(value) => update("headline", value)}
-              />
-              <TextField
-                id={`campaign-${active}-headline-accent`}
-                label={t.headlineAccent}
-                value={draft.headlineAccent}
-                maxLength={80}
-                onChange={(value) => update("headlineAccent", value)}
-              />
-            </div>
-            <ImageUrlField
-              id={`campaign-${active}-hero-url`}
-              value={draft.heroUrl}
-              hint={t.imageHint}
-              error={imageError(draft.heroUrl)}
-              onChange={(value) => update("heroUrl", value)}
-            />
-            <TextField
-              id={`campaign-${active}-hero-alt`}
-              label={t.imageAlt}
-              value={draft.heroAlt}
-              maxLength={200}
-              onChange={(value) => update("heroAlt", value)}
-            />
-          </section>
+          {isImageLayout ? (
+            <>
+              <section className="flex flex-col gap-4">
+                <h3 className="text-sm font-semibold">{t.cardTitle}</h3>
+                <ImageUrlField
+                  id={`campaign-${active}-hero-url`}
+                  value={draft.heroUrl}
+                  hint={t.cardImageHint}
+                  error={imageError(draft.heroUrl)}
+                  onChange={(value) => update("heroUrl", value)}
+                />
+                <AreaField
+                  id={`campaign-${active}-hero-alt`}
+                  label={t.imageAlt}
+                  value={draft.heroAlt}
+                  maxLength={200}
+                  hint={t.cardAltHint}
+                  onChange={(value) => update("heroAlt", value)}
+                />
+              </section>
 
-          <Separator />
+              <Separator />
 
-          <section className="flex flex-col gap-4">
-            <h3 className="text-sm font-semibold">{t.bodyTitle}</h3>
-            <TextField
-              id={`campaign-${active}-section-eyebrow`}
-              label={t.sectionEyebrow}
-              value={draft.sectionEyebrow}
-              maxLength={40}
-              onChange={(value) => update("sectionEyebrow", value)}
-            />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField
-                id={`campaign-${active}-title`}
-                label={t.messageTitle}
-                value={draft.title}
-                maxLength={120}
-                onChange={(value) => update("title", value)}
-              />
-              <TextField
-                id={`campaign-${active}-title-accent`}
-                label={t.messageTitleAccent}
-                value={draft.titleAccent}
-                maxLength={80}
-                onChange={(value) => update("titleAccent", value)}
-              />
-            </div>
-            <AreaField
-              id={`campaign-${active}-text`}
-              label={t.paragraphs}
-              value={draft.text}
-              maxLength={4000}
-              hint={t.paragraphsHint}
-              onChange={(value) => update("text", value)}
-            />
-            <AreaField
-              id={`campaign-${active}-bullets`}
-              label={t.bullets}
-              value={draft.bullets}
-              maxLength={1200}
-              hint={t.bulletsHint}
-              onChange={(value) => update("bullets", value)}
-            />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <TextField
-                id={`campaign-${active}-action-label`}
-                label={t.actionLabel}
-                value={draft.actionLabel}
-                maxLength={40}
-                onChange={(value) => update("actionLabel", value)}
-              />
-              <TextField
-                id={`campaign-${active}-action-url`}
-                label={t.actionUrl}
-                value={draft.actionUrl}
-                maxLength={500}
-                placeholder="https://"
-                onChange={(value) => update("actionUrl", value)}
-              />
-            </div>
-          </section>
-
-          <Separator />
-
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-sm font-semibold">{t.modulesTitle}</h3>
-              <p className="text-xs text-muted-foreground">{t.modulesHint}</p>
-            </div>
-            {draft.modules.map((module, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-4 rounded-lg border p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-medium">
-                    {t.moduleHeading(index + 1)}
-                  </h4>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      update(
-                        "modules",
-                        draft.modules.filter(
-                          (_, position) => position !== index,
-                        ),
-                      )
-                    }
-                  >
-                    <Trash2 data-icon="inline-start" />
-                    {t.removeModule}
-                  </Button>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">{t.underImageTitle}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {t.underImageHint}
+                  </p>
                 </div>
+                <AreaField
+                  id={`campaign-${active}-text`}
+                  label={t.paragraphs}
+                  value={draft.text}
+                  maxLength={4000}
+                  hint={t.paragraphsHint}
+                  onChange={(value) => update("text", value)}
+                />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <TextField
-                    id={`campaign-${active}-module-${index}-eyebrow`}
-                    label={t.sectionEyebrow}
-                    value={module.eyebrow}
+                    id={`campaign-${active}-action-label`}
+                    label={t.actionLabel}
+                    value={draft.actionLabel}
                     maxLength={40}
-                    onChange={(value) => updateModule(index, "eyebrow", value)}
+                    onChange={(value) => update("actionLabel", value)}
                   />
                   <TextField
-                    id={`campaign-${active}-module-${index}-title`}
+                    id={`campaign-${active}-action-url`}
+                    label={t.actionUrl}
+                    value={draft.actionUrl}
+                    maxLength={500}
+                    placeholder="https://"
+                    onChange={(value) => update("actionUrl", value)}
+                  />
+                </div>
+              </section>
+            </>
+          ) : (
+            <>
+              <section className="flex flex-col gap-4">
+                <h3 className="text-sm font-semibold">{t.heroTitle}</h3>
+                <TextField
+                  id={`campaign-${active}-eyebrow`}
+                  label={t.eyebrow}
+                  value={draft.eyebrow}
+                  maxLength={40}
+                  placeholder={t.eyebrowPlaceholder}
+                  onChange={(value) => update("eyebrow", value)}
+                />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <TextField
+                    id={`campaign-${active}-headline`}
+                    label={t.headline}
+                    value={draft.headline}
+                    maxLength={80}
+                    onChange={(value) => update("headline", value)}
+                  />
+                  <TextField
+                    id={`campaign-${active}-headline-accent`}
+                    label={t.headlineAccent}
+                    value={draft.headlineAccent}
+                    maxLength={80}
+                    onChange={(value) => update("headlineAccent", value)}
+                  />
+                </div>
+                <ImageUrlField
+                  id={`campaign-${active}-hero-url`}
+                  value={draft.heroUrl}
+                  hint={t.imageHint}
+                  error={imageError(draft.heroUrl)}
+                  onChange={(value) => update("heroUrl", value)}
+                />
+                <TextField
+                  id={`campaign-${active}-hero-alt`}
+                  label={t.imageAlt}
+                  value={draft.heroAlt}
+                  maxLength={200}
+                  onChange={(value) => update("heroAlt", value)}
+                />
+              </section>
+
+              <Separator />
+
+              <section className="flex flex-col gap-4">
+                <h3 className="text-sm font-semibold">{t.bodyTitle}</h3>
+                <TextField
+                  id={`campaign-${active}-section-eyebrow`}
+                  label={t.sectionEyebrow}
+                  value={draft.sectionEyebrow}
+                  maxLength={40}
+                  onChange={(value) => update("sectionEyebrow", value)}
+                />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <TextField
+                    id={`campaign-${active}-title`}
                     label={t.messageTitle}
-                    value={module.title}
+                    value={draft.title}
                     maxLength={120}
-                    onChange={(value) => updateModule(index, "title", value)}
+                    onChange={(value) => update("title", value)}
+                  />
+                  <TextField
+                    id={`campaign-${active}-title-accent`}
+                    label={t.messageTitleAccent}
+                    value={draft.titleAccent}
+                    maxLength={80}
+                    onChange={(value) => update("titleAccent", value)}
                   />
                 </div>
                 <AreaField
-                  id={`campaign-${active}-module-${index}-text`}
+                  id={`campaign-${active}-text`}
                   label={t.paragraphs}
-                  value={module.text}
-                  maxLength={2400}
+                  value={draft.text}
+                  maxLength={4000}
                   hint={t.paragraphsHint}
-                  onChange={(value) => updateModule(index, "text", value)}
+                  onChange={(value) => update("text", value)}
                 />
-                <ImageUrlField
-                  id={`campaign-${active}-module-${index}-image`}
-                  value={module.imageUrl}
-                  error={imageError(module.imageUrl)}
-                  onChange={(value) => updateModule(index, "imageUrl", value)}
-                />
-                <TextField
-                  id={`campaign-${active}-module-${index}-alt`}
-                  label={t.imageAlt}
-                  value={module.imageAlt}
-                  maxLength={200}
-                  onChange={(value) => updateModule(index, "imageAlt", value)}
+                <AreaField
+                  id={`campaign-${active}-bullets`}
+                  label={t.bullets}
+                  value={draft.bullets}
+                  maxLength={1200}
+                  hint={t.bulletsHint}
+                  onChange={(value) => update("bullets", value)}
                 />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <TextField
-                    id={`campaign-${active}-module-${index}-action-label`}
+                    id={`campaign-${active}-action-label`}
                     label={t.actionLabel}
-                    value={module.actionLabel}
+                    value={draft.actionLabel}
                     maxLength={40}
-                    onChange={(value) =>
-                      updateModule(index, "actionLabel", value)
-                    }
+                    onChange={(value) => update("actionLabel", value)}
                   />
                   <TextField
-                    id={`campaign-${active}-module-${index}-action-url`}
+                    id={`campaign-${active}-action-url`}
                     label={t.actionUrl}
-                    value={module.actionUrl}
+                    value={draft.actionUrl}
                     maxLength={500}
                     placeholder="https://"
-                    onChange={(value) =>
-                      updateModule(index, "actionUrl", value)
-                    }
+                    onChange={(value) => update("actionUrl", value)}
                   />
                 </div>
-              </div>
-            ))}
-            {draft.modules.length < MAX_MODULES ? (
-              <div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    update("modules", [...draft.modules, { ...EMPTY_MODULE }])
-                  }
-                >
-                  <Plus data-icon="inline-start" />
-                  {t.addModule}
-                </Button>
-              </div>
-            ) : null}
-          </section>
+              </section>
+
+              <Separator />
+
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">{t.modulesTitle}</h3>
+                  <p className="text-xs text-muted-foreground">
+                    {t.modulesHint}
+                  </p>
+                </div>
+                {draft.modules.map((module, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col gap-4 rounded-lg border p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-medium">
+                        {t.moduleHeading(index + 1)}
+                      </h4>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          update(
+                            "modules",
+                            draft.modules.filter(
+                              (_, position) => position !== index,
+                            ),
+                          )
+                        }
+                      >
+                        <Trash2 data-icon="inline-start" />
+                        {t.removeModule}
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <TextField
+                        id={`campaign-${active}-module-${index}-eyebrow`}
+                        label={t.sectionEyebrow}
+                        value={module.eyebrow}
+                        maxLength={40}
+                        onChange={(value) =>
+                          updateModule(index, "eyebrow", value)
+                        }
+                      />
+                      <TextField
+                        id={`campaign-${active}-module-${index}-title`}
+                        label={t.messageTitle}
+                        value={module.title}
+                        maxLength={120}
+                        onChange={(value) =>
+                          updateModule(index, "title", value)
+                        }
+                      />
+                    </div>
+                    <AreaField
+                      id={`campaign-${active}-module-${index}-text`}
+                      label={t.paragraphs}
+                      value={module.text}
+                      maxLength={2400}
+                      hint={t.paragraphsHint}
+                      onChange={(value) => updateModule(index, "text", value)}
+                    />
+                    <ImageUrlField
+                      id={`campaign-${active}-module-${index}-image`}
+                      value={module.imageUrl}
+                      error={imageError(module.imageUrl)}
+                      onChange={(value) =>
+                        updateModule(index, "imageUrl", value)
+                      }
+                    />
+                    <TextField
+                      id={`campaign-${active}-module-${index}-alt`}
+                      label={t.imageAlt}
+                      value={module.imageAlt}
+                      maxLength={200}
+                      onChange={(value) =>
+                        updateModule(index, "imageAlt", value)
+                      }
+                    />
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <TextField
+                        id={`campaign-${active}-module-${index}-action-label`}
+                        label={t.actionLabel}
+                        value={module.actionLabel}
+                        maxLength={40}
+                        onChange={(value) =>
+                          updateModule(index, "actionLabel", value)
+                        }
+                      />
+                      <TextField
+                        id={`campaign-${active}-module-${index}-action-url`}
+                        label={t.actionUrl}
+                        value={module.actionUrl}
+                        maxLength={500}
+                        placeholder="https://"
+                        onChange={(value) =>
+                          updateModule(index, "actionUrl", value)
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+                {draft.modules.length < MAX_MODULES ? (
+                  <div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        update("modules", [
+                          ...draft.modules,
+                          { ...EMPTY_MODULE },
+                        ])
+                      }
+                    >
+                      <Plus data-icon="inline-start" />
+                      {t.addModule}
+                    </Button>
+                  </div>
+                ) : null}
+              </section>
+            </>
+          )}
 
           <Separator />
 
@@ -961,6 +1124,52 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
             maxLength={500}
             onChange={(value) => update("finePrint", value)}
           />
+
+          {canSend ? (
+            <>
+              <Separator />
+              <section className="flex flex-col gap-3">
+                <h3 className="text-sm font-semibold">{t.scheduleTitle}</h3>
+                <Segmented>
+                  {(["now", "later"] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={segmentClassName(timing === value)}
+                      aria-pressed={timing === value}
+                      onClick={() => setTiming(value)}
+                    >
+                      {value === "now" ? t.sendNow : t.sendLater}
+                    </button>
+                  ))}
+                </Segmented>
+                {timing === "later" ? (
+                  <div className="flex flex-col gap-2 sm:max-w-xs">
+                    <Label htmlFor="campaign-schedule-at">{t.scheduleAt}</Label>
+                    <Input
+                      id="campaign-schedule-at"
+                      type="datetime-local"
+                      value={scheduleInput}
+                      min={scheduleInputValue(new Date())}
+                      onChange={(event) => setScheduleInput(event.target.value)}
+                      aria-invalid={Boolean(scheduleInput) && !scheduleValid}
+                    />
+                    <p
+                      className={
+                        scheduleInput && !scheduleValid
+                          ? "text-xs text-destructive"
+                          : "text-xs text-muted-foreground"
+                      }
+                    >
+                      {scheduleInput && !scheduleValid
+                        ? describeApiError(dict, "CAMPAIGN_SCHEDULE_INVALID")
+                        : t.scheduleHint}
+                    </p>
+                  </div>
+                ) : null}
+              </section>
+            </>
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
             <Button
@@ -974,10 +1183,18 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
               <ConfirmDialog
                 trigger={
                   <Button disabled={!canSubmit}>
-                    {total ? t.send(format(total)) : t.sendDisabled}
+                    {!total
+                      ? t.sendDisabled
+                      : scheduledAt
+                        ? t.schedule(format(total))
+                        : t.send(format(total))}
                   </Button>
                 }
-                title={t.confirmTitle(format(total ?? 0))}
+                title={
+                  scheduledAt
+                    ? t.confirmScheduleTitle(format(total ?? 0), scheduledLabel)
+                    : t.confirmTitle(format(total ?? 0))
+                }
                 description={
                   <>
                     {counts
@@ -986,12 +1203,15 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
                           format(included.includes("fr") ? counts.fr : 0),
                         )
                       : null}
-                    . {t.confirmDescription}
+                    .{" "}
+                    {scheduledAt
+                      ? t.confirmScheduleDescription
+                      : t.confirmDescription}
                   </>
                 }
-                confirmLabel={t.confirmSend}
+                confirmLabel={scheduledAt ? t.confirmSchedule : t.confirmSend}
                 pendingLabel={t.sending}
-                destructive
+                destructive={!scheduledAt}
                 onConfirm={handleSend}
               />
             ) : null}
@@ -1020,7 +1240,11 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {previewFailed ? t.previewError : t.previewEmpty}
+              {previewFailed
+                ? t.previewError
+                : isImageLayout
+                  ? t.previewEmptyImage
+                  : t.previewEmpty}
             </p>
           )}
         </CardContent>
