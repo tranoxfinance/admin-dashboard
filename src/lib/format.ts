@@ -3,6 +3,7 @@ export const SHORT_ID_LENGTH = 8;
 export const USER_AGENT_PREVIEW_LENGTH = 40;
 export const VOLUME_SEPARATOR = " · ";
 export const DISPLAY_TIME_ZONE = "Africa/Lagos";
+export const DISPLAY_TIME_ZONE_OFFSET = "+01:00";
 export const CALENDAR_DAY_TIME_ZONE = "UTC";
 
 export function shortId(id: string | null | undefined): string {

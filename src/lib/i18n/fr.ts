@@ -51,6 +51,11 @@ export const fr: Dict = {
   },
   errors: {
     CAMPAIGN_CONTENT_MISSING: "Rédigez au moins une version avant l'envoi.",
+    CAMPAIGN_SCHEDULE_INVALID:
+      "Choisissez une heure d'envoi entre 5 minutes et 29 jours à partir de maintenant.",
+    CAMPAIGN_NOT_FOUND: "Cette campagne n'existe plus.",
+    CAMPAIGN_NOT_CANCELLABLE:
+      "Cette campagne a déjà commencé ou est terminée. Elle ne peut plus être annulée.",
     EMAIL_IMAGE_INVALID: "Importez une image JPG, PNG ou WebP de moins de 10 Mo.",
     CAMPAIGN_AUDIENCE_EMPTY: "Aucun client ne correspond encore à cette audience.",
     EMAIL_SEND_FAILED: "L'e-mail n'a pas pu être envoyé. Réessayez dans un instant.",
@@ -709,6 +714,55 @@ export const fr: Dict = {
     empty: "Aucune notification envoyée pour le moment.",
   },
   emailCampaigns: {
+    layoutTitle: "Mise en page",
+    layoutImage: "Carte image",
+    layoutStandard: "Texte et image",
+    layoutImageHint:
+      "Une seule image soignée porte tout le message, avec le texte intégré. Idéal pour les vœux et les fêtes.",
+    layoutStandardHint:
+      "Un titre, une image et du texte. Idéal pour les nouveautés du produit.",
+    cardTitle: "Image de la carte",
+    cardImageHint:
+      "Mettez tout le texte dans l'image. Utilisez un PNG ou un JPG d'environ 1200 pixels de large.",
+    cardAltHint:
+      "Recopiez le texte de l'image. Certaines boîtes mail masquent les images tant que le lecteur ne les autorise pas.",
+    underImageTitle: "Sous l'image",
+    underImageHint: "Facultatif. Une phrase courte, un bouton et des mentions.",
+    previewEmptyImage:
+      "Ajoutez l'objet, l'image de la carte et sa description pour voir l'aperçu.",
+    scheduleTitle: "Moment de l'envoi",
+    sendNow: "Envoyer maintenant",
+    sendLater: "Programmer",
+    scheduleAt: "Date et heure (heure d'Afrique de l'Ouest, GMT+1)",
+    scheduleHint:
+      "Choisissez une heure au moins 5 minutes après maintenant et dans les 29 jours.",
+    schedule: (count: string) => `Programmer pour ${count} clients`,
+    confirmScheduleTitle: (count: string, when: string) =>
+      `Envoyer cet e-mail à ${count} clients le ${when} ?`,
+    confirmScheduleDescription:
+      "Vous pouvez l'annuler depuis la liste des campagnes tant que l'envoi n'a pas commencé. Envoyez-vous d'abord un test.",
+    confirmSchedule: "Programmer la campagne",
+    scheduledToast: (when: string) => `Campagne programmée pour le ${when}`,
+    statusScheduled: "Programmée",
+    statusCancelled: "Annulée",
+    scheduledFor: (when: string) => `Envoi le ${when}`,
+    view: "Voir",
+    backToList: "Toutes les campagnes",
+    detailStats: "Envoi",
+    statAudience: "Audience",
+    statRecipients: "Destinataires",
+    statDelivered: "Délivrés",
+    statFailed: "Échecs",
+    statCreated: "Créée",
+    statScheduled: "Programmée pour",
+    statCompleted: "Terminée",
+    statCancelled: "Annulée",
+    noVersion: "Cette campagne n'a pas de version dans cette langue.",
+    cancelCampaign: "Annuler la campagne",
+    cancelConfirmTitle: "Annuler cette campagne programmée ?",
+    cancelConfirmDescription:
+      "Aucun client ne la recevra. Pour l'envoyer plus tard, créez-la de nouveau.",
+    cancelledToast: "Campagne annulée",
     title: "Campagnes e-mail",
     subtitle:
       "Rédigez les actualités produit, prévisualisez-les et envoyez-les aux clients abonnés.",
@@ -786,7 +840,7 @@ export const fr: Dict = {
       "L'envoi commence immédiatement et ne peut être ni arrêté ni annulé. Envoyez-vous d'abord un test.",
     confirmSend: "Envoyer la campagne",
     queued: "Campagne programmée",
-    historyTitle: "Campagnes envoyées",
+    historyTitle: "Toutes les campagnes",
     colSubject: "Objet",
     colAudience: "Audience",
     colRecipients: "Destinataires",

@@ -837,6 +837,7 @@ export interface EmailCampaignSendResult extends MutationResult {
 export async function sendEmailCampaignAction(payload: {
   country?: EmailCampaignCountry;
   versions: EmailCampaignVersions;
+  scheduledAt?: string;
 }): Promise<EmailCampaignSendResult> {
   try {
     const campaign = await adminApi<EmailCampaignRow>(
@@ -845,6 +846,22 @@ export async function sendEmailCampaignAction(payload: {
     );
     revalidatePath("/email-campaigns");
     return { ok: true, campaign };
+  } catch (error) {
+    return { ok: false, error: describeError(error) };
+  }
+}
+
+export async function cancelEmailCampaignAction(
+  campaignId: string,
+): Promise<MutationResult> {
+  try {
+    await adminApi<EmailCampaignRow>(
+      `/admin/email-campaigns/${encodeURIComponent(campaignId)}/cancel`,
+      { method: "POST" },
+    );
+    revalidatePath("/email-campaigns");
+    revalidatePath(`/email-campaigns/${campaignId}`);
+    return { ok: true };
   } catch (error) {
     return { ok: false, error: describeError(error) };
   }

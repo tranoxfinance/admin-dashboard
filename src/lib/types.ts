@@ -615,15 +615,18 @@ export interface EmailCampaignModule {
   action?: EmailCampaignAction;
 }
 
+export type EmailCampaignLayout = "standard" | "image";
+
 export interface EmailCampaignContent {
-  eyebrow: string;
-  headline: string;
+  layout?: EmailCampaignLayout;
+  eyebrow?: string;
+  headline?: string;
   headlineAccent?: string;
   heroImage?: EmailCampaignImage;
   sectionEyebrow?: string;
-  title: string;
+  title?: string;
   titleAccent?: string;
-  paragraphs: string[];
+  paragraphs?: string[];
   bullets?: string[];
   action?: EmailCampaignAction;
   modules?: EmailCampaignModule[];
@@ -655,12 +658,27 @@ export interface EmailCampaignRow {
   versions: EmailCampaignVersions;
   locales: EmailCampaignLocale[];
   audienceCountry: EmailCampaignCountry | null;
-  status: "queued" | "sending" | "sent" | "failed";
+  status: EmailCampaignStatus;
   recipientCount: number;
   sentCount: number;
   failedCount: number;
   createdAt: string;
+  scheduledAt: string | null;
+  cancelledAt: string | null;
   completedAt: string | null;
+}
+
+export type EmailCampaignStatus =
+  | "scheduled"
+  | "queued"
+  | "sending"
+  | "sent"
+  | "failed"
+  | "cancelled";
+
+export interface EmailCampaignDetail {
+  campaign: EmailCampaignRow;
+  previews: Partial<Record<EmailCampaignLocale, string>>;
 }
 
 export type AdminAlertCategory =
