@@ -974,3 +974,17 @@ export async function updateReferralSettingsAction(changes: {
     return { ok: false, error: describeError(error) };
   }
 }
+
+export async function markFeedbackReadAction(
+  id: string,
+): Promise<MutationResult> {
+  try {
+    await adminApi(`/admin/feedback/${encodeURIComponent(id)}/read`, {
+      method: "PATCH",
+    });
+  } catch (error) {
+    return { ok: false, error: describeError(error) };
+  }
+  revalidatePath("/feedback");
+  return { ok: true };
+}

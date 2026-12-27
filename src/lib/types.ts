@@ -764,3 +764,24 @@ export interface ReferralSettings {
   rewardXof: string;
   updatedAt: string;
 }
+
+export type FeedbackCategory = "idea" | "problem" | "praise" | "other";
+
+export interface FeedbackRow {
+  id: string;
+  rating: number;
+  category: FeedbackCategory;
+  message: string | null;
+  platform: "ios" | "android" | null;
+  appVersion: string | null;
+  readAt: string | null;
+  createdAt: string;
+  user: ReferralPerson | null;
+}
+
+export interface FeedbackSummary {
+  total: number;
+  unread: number;
+  averageRating: number | null;
+  ratings: Record<string, number>;
+}
