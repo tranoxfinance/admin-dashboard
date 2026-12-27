@@ -25,6 +25,7 @@ import {
   Mail,
   Smartphone,
   Gift,
+  MessageSquareHeart,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";
@@ -165,6 +166,12 @@ function buildNavItems(dict: Dict): NavItem[] {
       label: dict.nav.appConfig,
       icon: Smartphone,
       roles: ["super_admin"],
+    },
+    {
+      href: "/feedback",
+      label: dict.nav.feedback,
+      icon: MessageSquareHeart,
+      roles: OPS_AND_SUPPORT_ROLES,
     },
     {
       href: "/referrals",
