@@ -3,6 +3,7 @@ import { Inbox, MessageSquareHeart, Star } from "lucide-react";
 import { adminApi } from "@/lib/admin-api";
 import { getSession } from "@/lib/admin-session";
 import { CHART_COLORS } from "@/lib/chart-colors";
+import { FEEDBACK_RATINGS, isFeedbackCategory } from "@/lib/feedback";
 import { getDict } from "@/lib/i18n/server";
 import { PAGE_SIZE, parsePage } from "@/lib/pagination";
 import type { FeedbackRow, FeedbackSummary, Paginated } from "@/lib/types";
@@ -10,10 +11,8 @@ import { PageHeader } from "@/components/page-header";
 import { ServerPagination } from "@/components/server-pagination";
 import { StatCard } from "@/components/overview/stat-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FEEDBACK_CATEGORIES, FeedbackFilters } from "./feedback-filters";
+import { FeedbackFilters } from "./feedback-filters";
 import { FeedbackTable } from "./feedback-table";
-
-const RATINGS = ["1", "2", "3", "4", "5"];
 
 export default async function FeedbackPage({
   searchParams,
@@ -42,13 +41,10 @@ export default async function FeedbackPage({
     limit: String(PAGE_SIZE),
   });
   const filters = new URLSearchParams();
-  if (params.rating && RATINGS.includes(params.rating)) {
+  if (params.rating && FEEDBACK_RATINGS.includes(params.rating)) {
     filters.set("rating", params.rating);
   }
-  if (
-    params.category &&
-    (FEEDBACK_CATEGORIES as readonly string[]).includes(params.category)
-  ) {
+  if (params.category && isFeedbackCategory(params.category)) {
     filters.set("category", params.category);
   }
   if (params.status === "unread") {
@@ -100,7 +96,7 @@ export default async function FeedbackPage({
         <CardHeader className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>{t.listTitle}</CardTitle>
           <div className="flex flex-wrap gap-2">
-            <FeedbackFilters ratings={RATINGS} />
+            <FeedbackFilters />
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
