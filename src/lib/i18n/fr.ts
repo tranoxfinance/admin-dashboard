@@ -1323,9 +1323,11 @@ export const fr: Dict = {
     colApp: "Application",
     colReceived: "Reçu",
     noMessage: "Pas de message",
-    ratingLabel: (rating: number) => `${rating} étoiles sur 5`,
+    ratingLabel: (rating: number) =>
+      rating === 1 ? "1 étoile sur 5" : `${rating} étoiles sur 5`,
     filterAllRatings: "Toutes les notes",
-    filterRating: (rating: number) => `${rating} étoiles`,
+    filterRating: (rating: number) =>
+      rating === 1 ? "1 étoile" : `${rating} étoiles`,
     filterAllTypes: "Tous les types",
     filterAllStatuses: "Lus et non lus",
     filterUnread: "Non lus",

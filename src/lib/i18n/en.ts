@@ -1304,7 +1304,8 @@ export const en = {
     noMessage: "No message",
     ratingLabel: (rating: number) => `${rating} out of 5 stars`,
     filterAllRatings: "All ratings",
-    filterRating: (rating: number) => `${rating} stars`,
+    filterRating: (rating: number) =>
+      rating === 1 ? "1 star" : `${rating} stars`,
     filterAllTypes: "All types",
     filterAllStatuses: "Read and not read",
     filterUnread: "Not read yet",
