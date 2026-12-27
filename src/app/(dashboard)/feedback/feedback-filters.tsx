@@ -1,16 +1,10 @@
 "use client";
 
+import { FEEDBACK_CATEGORIES, FEEDBACK_RATINGS } from "@/lib/feedback";
 import type { Dict } from "@/lib/i18n";
 import type { FeedbackCategory } from "@/lib/types";
 import { useDict } from "@/components/i18n-provider";
 import { ALL_FILTER, UrlFilterSelect } from "@/components/url-filter-select";
-
-export const FEEDBACK_CATEGORIES = [
-  "idea",
-  "problem",
-  "praise",
-  "other",
-] as const satisfies readonly FeedbackCategory[];
 
 export function feedbackCategoryLabel(
   dict: Dict,
@@ -29,7 +23,7 @@ export function feedbackCategoryLabel(
   }
 }
 
-export function FeedbackFilters({ ratings }: { ratings: string[] }) {
+export function FeedbackFilters() {
   const dict = useDict();
   const t = dict.feedback;
   return (
@@ -39,7 +33,7 @@ export function FeedbackFilters({ ratings }: { ratings: string[] }) {
         label={t.colRating}
         options={[
           { value: ALL_FILTER, label: t.filterAllRatings },
-          ...[...ratings].reverse().map((rating) => ({
+          ...[...FEEDBACK_RATINGS].reverse().map((rating) => ({
             value: rating,
             label: t.filterRating(Number(rating)),
           })),
