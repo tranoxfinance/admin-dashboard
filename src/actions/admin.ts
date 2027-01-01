@@ -867,6 +867,43 @@ export async function cancelEmailCampaignAction(
   }
 }
 
+export async function updateEmailCampaignAction(
+  campaignId: string,
+  payload: {
+    country?: EmailCampaignCountry;
+    versions: EmailCampaignVersions;
+    scheduledAt: string;
+  },
+): Promise<EmailCampaignSendResult> {
+  try {
+    const campaign = await adminApi<EmailCampaignRow>(
+      `/admin/email-campaigns/${encodeURIComponent(campaignId)}`,
+      { method: "PATCH", body: JSON.stringify(payload) },
+    );
+    revalidatePath("/email-campaigns");
+    revalidatePath(`/email-campaigns/${campaignId}`);
+    return { ok: true, campaign };
+  } catch (error) {
+    return { ok: false, error: describeError(error) };
+  }
+}
+
+export async function sendEmailCampaignNowAction(
+  campaignId: string,
+): Promise<MutationResult> {
+  try {
+    await adminApi<EmailCampaignRow>(
+      `/admin/email-campaigns/${encodeURIComponent(campaignId)}/send-now`,
+      { method: "POST" },
+    );
+    revalidatePath("/email-campaigns");
+    revalidatePath(`/email-campaigns/${campaignId}`);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: describeError(error) };
+  }
+}
+
 export interface EmailCampaignImageResult extends MutationResult {
   image?: EmailCampaignImageUpload;
 }

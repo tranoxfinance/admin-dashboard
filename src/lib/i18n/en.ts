@@ -49,12 +49,15 @@ export const en = {
     allStatuses: "All statuses",
   },
   errors: {
-    CAMPAIGN_CONTENT_MISSING: "Write at least one language version before sending.",
+    CAMPAIGN_CONTENT_MISSING:
+      "Write at least one language version before sending.",
     CAMPAIGN_SCHEDULE_INVALID:
       "Choose a send time between 5 minutes and 29 days from now.",
     CAMPAIGN_NOT_FOUND: "This campaign no longer exists.",
     CAMPAIGN_NOT_CANCELLABLE:
       "This campaign has already started or ended, so it cannot be cancelled.",
+    CAMPAIGN_NOT_EDITABLE:
+      "This campaign has already started or ended, so it cannot be changed.",
     EMAIL_IMAGE_INVALID: "Upload a JPG, PNG or WebP image under 10 MB.",
     CAMPAIGN_AUDIENCE_EMPTY: "No customers match this audience yet.",
     EMAIL_SEND_FAILED: "The email could not be sent. Try again in a moment.",
@@ -64,13 +67,15 @@ export const en = {
     ADMIN_ACCOUNT_INACTIVE: "This admin account has been deactivated.",
     ADMIN_MFA_INVALID: "Incorrect code. Please try again.",
     ADMIN_MFA_EXPIRED: "This code has expired. Please sign in again.",
-    ADMIN_MFA_MAX_ATTEMPTS: "Too many incorrect attempts. Please sign in again.",
+    ADMIN_MFA_MAX_ATTEMPTS:
+      "Too many incorrect attempts. Please sign in again.",
     ADMIN_TOTP_ALREADY_ENABLED:
       "Two-factor authentication is already enabled for this account.",
     ADMIN_RESET_TOKEN_INVALID: "This reset link is invalid or has expired.",
     ENROLLMENT_EXPIRED: "Your enrollment session expired. Please start again.",
     LOGIN_SESSION_EXPIRED: "Your login session expired. Please sign in again.",
-    UNEXPECTED_RESPONSE: "Unexpected response from the server. Please try again.",
+    UNEXPECTED_RESPONSE:
+      "Unexpected response from the server. Please try again.",
     NETWORK_ERROR: "Could not reach the server. Please try again.",
     VALIDATION_ERROR: "Please check your input and try again.",
     ADMIN_ROLE_FORBIDDEN: "Your role does not allow this action.",
@@ -749,8 +754,23 @@ export const en = {
     cancelCampaign: "Cancel campaign",
     cancelConfirmTitle: "Cancel this scheduled campaign?",
     cancelConfirmDescription:
-      "No customer gets it. To send it later, write it again as a new campaign.",
+      "No customer gets it. To change the words or the time instead, use Edit.",
     cancelledToast: "Campaign cancelled",
+    editCampaign: "Edit",
+    editTitle: "Edit campaign",
+    editSubtitle:
+      "Change the words, pictures, country or send time before it goes out.",
+    saveChanges: "Save changes",
+    saveConfirmTitle: (when: string) => `Save changes and send on ${when}?`,
+    saveConfirmDescription:
+      "Customers get the new version. You can still change it until it goes out.",
+    savedToast: "Campaign updated",
+    sendNowCampaign: "Send now",
+    sendNowConfirmTitle: (count: string) =>
+      `Send this email to ${count} customers now?`,
+    sendNowConfirmDescription:
+      "It starts going out straight away instead of at the scheduled time. It cannot be stopped or recalled.",
+    sendNowToast: "Campaign is sending",
     title: "Email campaigns",
     subtitle:
       "Write product news, preview it and send it to customers who get product emails.",
@@ -816,7 +836,8 @@ export const en = {
     previewTitle: "Preview",
     previewEmpty:
       "Fill in the subject, small label, headline, title and text to see the preview.",
-    previewError: "The preview could not be built. Check the fields on the left.",
+    previewError:
+      "The preview could not be built. Check the fields on the left.",
     sendTest: "Send test to me",
     testSent: (email: string) => `Test sent to ${email}`,
     send: (count: string) => `Send to ${count} customers`,
@@ -922,7 +943,8 @@ export const en = {
     approve: "Approve (Level 3)",
     reject: "Reject",
     rejectTitle: "Reason for rejection",
-    rejectHint: "Shown to the user in the app. Explain what to fix before resubmitting.",
+    rejectHint:
+      "Shown to the user in the app. Explain what to fix before resubmitting.",
     confirmReject: "Reject submission",
     approvedToast: "Submission approved. User moved to Level 3.",
     rejectedToast: "Submission rejected. The user has been notified.",
@@ -1130,7 +1152,8 @@ export const en = {
     types: {
       "support.needs_agent": {
         title: (v: AdminAlertView) => `${v.customer} needs an agent`,
-        body: (v: AdminAlertView) => v.subject || "Waiting in the support queue",
+        body: (v: AdminAlertView) =>
+          v.subject || "Waiting in the support queue",
       },
       "support.new_ticket": {
         title: (v: AdminAlertView) => `New ticket from ${v.customer}`,
@@ -1379,7 +1402,8 @@ export const en = {
     resetDescription: "Choose a new password for your admin account",
     newPassword: "New password",
     confirmNewPassword: "Confirm new password",
-    passwordRules: "At least 12 characters, with upper, lower, digit, and symbol.",
+    passwordRules:
+      "At least 12 characters, with upper, lower, digit, and symbol.",
     passwordsDoNotMatch: "Passwords do not match.",
     updatePassword: "Update password",
     updating: "Updating…",
@@ -1387,7 +1411,8 @@ export const en = {
     passwordUpdatedBody:
       "Your password has been reset. You can now sign in with your new password.",
     resetInvalidTitle: "Reset link invalid",
-    resetInvalidBody: "This reset link is missing its token. Request a new one.",
+    resetInvalidBody:
+      "This reset link is missing its token. Request a new one.",
     requestNewLink: "Request a new link",
     setupTitle: "Set up two-factor authentication",
     setupDescription:

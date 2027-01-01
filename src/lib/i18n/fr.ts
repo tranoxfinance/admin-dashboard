@@ -56,9 +56,14 @@ export const fr: Dict = {
     CAMPAIGN_NOT_FOUND: "Cette campagne n'existe plus.",
     CAMPAIGN_NOT_CANCELLABLE:
       "Cette campagne a déjà commencé ou est terminée. Elle ne peut plus être annulée.",
-    EMAIL_IMAGE_INVALID: "Importez une image JPG, PNG ou WebP de moins de 10 Mo.",
-    CAMPAIGN_AUDIENCE_EMPTY: "Aucun client ne correspond encore à cette audience.",
-    EMAIL_SEND_FAILED: "L'e-mail n'a pas pu être envoyé. Réessayez dans un instant.",
+    CAMPAIGN_NOT_EDITABLE:
+      "Cette campagne a déjà commencé ou est terminée. Elle ne peut plus être modifiée.",
+    EMAIL_IMAGE_INVALID:
+      "Importez une image JPG, PNG ou WebP de moins de 10 Mo.",
+    CAMPAIGN_AUDIENCE_EMPTY:
+      "Aucun client ne correspond encore à cette audience.",
+    EMAIL_SEND_FAILED:
+      "L'e-mail n'a pas pu être envoyé. Réessayez dans un instant.",
     ADMIN_INVALID_CREDENTIALS: "Email ou mot de passe incorrect.",
     ADMIN_ACCOUNT_LOCKED:
       "Compte verrouillé après trop de tentatives échouées. Réessayez plus tard.",
@@ -87,22 +92,24 @@ export const fr: Dict = {
       "Ce mot de passe est apparu dans une fuite de données connue. Veuillez en choisir un autre.",
     JOB_NOT_FOUND: "Offre d'emploi introuvable.",
     JOB_NOT_OPEN: "Cette offre n'accepte plus de candidatures.",
-    JOB_CONTENT_TOO_SHORT: "Ajoutez un peu plus de détails avant d'enregistrer.",
+    JOB_CONTENT_TOO_SHORT:
+      "Ajoutez un peu plus de détails avant d'enregistrer.",
     APPLICATION_NOT_FOUND: "Candidature introuvable.",
-    APPLICATION_ALREADY_SUBMITTED:
-      "Ce candidat a déjà postulé pour ce poste.",
+    APPLICATION_ALREADY_SUBMITTED: "Ce candidat a déjà postulé pour ce poste.",
     APPLICATION_CV_INVALID:
       "Le CV doit être un document PDF ou Word de moins de 5 Mo.",
     APPLICATION_ALREADY_DECIDED:
       "Une décision finale a déjà été envoyée pour cette candidature.",
     ARTICLE_NOT_FOUND: "Article introuvable.",
     ARTICLE_MEDIA_INVALID: "Fichier média non pris en charge pour cet article.",
-    ARTICLE_BODY_TOO_SHORT: "Ajoutez un peu plus de contenu avant d'enregistrer.",
+    ARTICLE_BODY_TOO_SHORT:
+      "Ajoutez un peu plus de contenu avant d'enregistrer.",
     FAQ_NOT_FOUND: "Entrée FAQ introuvable.",
     STORAGE_UPLOAD_FAILED:
       "Le fichier n'a pas pu être téléversé. Veuillez réessayer.",
     ADMIN_EMAIL_IN_USE: "Un administrateur avec cet email existe déjà.",
-    ADMIN_CANNOT_MODIFY_SELF: "Vous ne pouvez pas modifier votre propre compte.",
+    ADMIN_CANNOT_MODIFY_SELF:
+      "Vous ne pouvez pas modifier votre propre compte.",
     ADMIN_NOT_FOUND: "Compte administrateur introuvable.",
     ADMIN_EMAIL_DOMAIN_NOT_ALLOWED:
       "Les comptes administrateurs doivent utiliser une adresse @tranoxfinance.com.",
@@ -408,8 +415,7 @@ export const fr: Dict = {
     outcomeShareSubtitle: "Toute l'activité par statut final",
     totalActivity: "Activité totale",
     volumeByCurrency: "Volume par devise",
-    volumeByCurrencySubtitle:
-      "Volume quotidien traité par devise de corridor",
+    volumeByCurrencySubtitle: "Volume quotidien traité par devise de corridor",
     statusBreakdown: "Détail des statuts",
     statusBreakdownSubtitle: "Comment chaque type d'activité se résout",
     statusCompleted: "Terminé",
@@ -762,8 +768,23 @@ export const fr: Dict = {
     cancelCampaign: "Annuler la campagne",
     cancelConfirmTitle: "Annuler cette campagne programmée ?",
     cancelConfirmDescription:
-      "Aucun client ne la recevra. Pour l'envoyer plus tard, créez-la de nouveau.",
+      "Aucun client ne la recevra. Pour changer le texte ou l'heure, utilisez Modifier.",
     cancelledToast: "Campagne annulée",
+    editCampaign: "Modifier",
+    editTitle: "Modifier la campagne",
+    editSubtitle:
+      "Changez le texte, les images, le pays ou l'heure d'envoi avant son départ.",
+    saveChanges: "Enregistrer",
+    saveConfirmTitle: (when: string) => `Enregistrer et envoyer le ${when} ?`,
+    saveConfirmDescription:
+      "Les clients recevront la nouvelle version. Vous pouvez encore la modifier jusqu'à son envoi.",
+    savedToast: "Campagne mise à jour",
+    sendNowCampaign: "Envoyer maintenant",
+    sendNowConfirmTitle: (count: string) =>
+      `Envoyer cet e-mail à ${count} clients maintenant ?`,
+    sendNowConfirmDescription:
+      "L'envoi commence tout de suite au lieu de l'heure prévue. Il ne peut pas être arrêté ni rappelé.",
+    sendNowToast: "Envoi de la campagne en cours",
     title: "Campagnes e-mail",
     subtitle:
       "Rédigez les actualités produit, prévisualisez-les et envoyez-les aux clients abonnés.",
@@ -936,7 +957,8 @@ export const fr: Dict = {
     approve: "Approuver (niveau 3)",
     reject: "Rejeter",
     rejectTitle: "Motif du rejet",
-    rejectHint: "Affiché à l'utilisateur dans l'application. Expliquez quoi corriger avant de soumettre à nouveau.",
+    rejectHint:
+      "Affiché à l'utilisateur dans l'application. Expliquez quoi corriger avant de soumettre à nouveau.",
     confirmReject: "Rejeter la soumission",
     approvedToast: "Soumission approuvée. L'utilisateur passe au niveau 3.",
     rejectedToast: "Soumission rejetée. L'utilisateur a été notifié.",
@@ -1015,7 +1037,8 @@ export const fr: Dict = {
     interviewFormTitle: "Envoyer une invitation à un entretien",
     rejectFormTitle: "Envoyer un email de refus",
     interviewMessageHint: "Ce que le candidat doit savoir ou préparer.",
-    rejectMessageHint: "Note personnelle ajoutée à l'email de refus (facultatif).",
+    rejectMessageHint:
+      "Note personnelle ajoutée à l'email de refus (facultatif).",
     sending: "Envoi…",
     sendInvitation: "Envoyer l'invitation",
     sendRejection: "Envoyer le refus",
@@ -1089,7 +1112,8 @@ export const fr: Dict = {
     fieldLanguage: "Langue",
     languageEn: "Anglais",
     languageFr: "Français",
-    languageHint: "Les clients voient les FAQ dans la langue de leur application ou du site.",
+    languageHint:
+      "Les clients voient les FAQ dans la langue de leur application ou du site.",
     colLanguage: "Langue",
     fieldQuestion: "Question",
     fieldAnswer: "Réponse",
@@ -1098,11 +1122,13 @@ export const fr: Dict = {
     fieldPublished: "Publiée sur le site",
     fieldCategory: "Catégorie du centre d'aide",
     categoryGeneral: "Général",
-    categoryHint: "Regroupe la question dans le centre d'aide de l'application.",
+    categoryHint:
+      "Regroupe la question dans le centre d'aide de l'application.",
     save: "Enregistrer",
     saving: "Enregistrement…",
     delete: "Supprimer",
-    deleteConfirm: "Supprimer cette entrée FAQ ? Cette action est irréversible.",
+    deleteConfirm:
+      "Supprimer cette entrée FAQ ? Cette action est irréversible.",
     colQuestion: "Question",
     colOrder: "Ordre",
     colUpdated: "Mise à jour",
@@ -1372,7 +1398,8 @@ export const fr: Dict = {
     consoleTitle: "Chaque transfert entre Abidjan et Lagos, au même endroit",
     consoleDescription:
       "Gérez les clients, suivez les transferts et vérifiez la conformité depuis une seule console.",
-    consoleFooter: (year: number) => `© ${year} Tranox. Usage interne uniquement.`,
+    consoleFooter: (year: number) =>
+      `© ${year} Tranox. Usage interne uniquement.`,
     signInTitle: "Connexion",
     signInDescription: "Saisissez vos identifiants administrateur",
     email: "Email",
