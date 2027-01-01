@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Languages, Plus, Trash2, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   countEmailCampaignAudienceAction,
@@ -9,6 +10,7 @@ import {
   sendEmailCampaignAction,
   sendEmailCampaignTestAction,
   translateTextsAction,
+  updateEmailCampaignAction,
   uploadEmailCampaignImageAction,
 } from "@/actions/admin";
 import { describeApiError } from "@/lib/i18n";
@@ -26,6 +28,7 @@ import type {
   EmailCampaignImage,
   EmailCampaignLayout,
   EmailCampaignLocale,
+  EmailCampaignRow,
   EmailCampaignVersion,
   EmailCampaignVersions,
 } from "@/lib/types";
@@ -147,6 +150,44 @@ const EMPTY_DRAFTS: Record<EmailCampaignLocale, Draft> = {
   en: EMPTY_DRAFT,
   fr: EMPTY_DRAFT,
 };
+
+function toDraft(version: EmailCampaignVersion | undefined): Draft {
+  if (!version) {
+    return EMPTY_DRAFT;
+  }
+  const { subject, content } = version;
+  return {
+    subject,
+    preheader: content.preheader ?? "",
+    eyebrow: content.eyebrow ?? "",
+    headline: content.headline ?? "",
+    headlineAccent: content.headlineAccent ?? "",
+    heroUrl: content.heroImage?.url ?? "",
+    heroAlt: content.heroImage?.alt ?? "",
+    sectionEyebrow: content.sectionEyebrow ?? "",
+    title: content.title ?? "",
+    titleAccent: content.titleAccent ?? "",
+    text: (content.paragraphs ?? []).join("\n\n"),
+    bullets: (content.bullets ?? []).join("\n"),
+    actionLabel: content.action?.label ?? "",
+    actionUrl: content.action?.url ?? "",
+    finePrint: content.finePrint ?? "",
+    modules: (content.modules ?? []).map((module) => ({
+      eyebrow: module.eyebrow,
+      title: module.title,
+      text: module.paragraphs.join("\n\n"),
+      imageUrl: module.image?.url ?? "",
+      imageAlt: module.image?.alt ?? "",
+      actionLabel: module.action?.label ?? "",
+      actionUrl: module.action?.url ?? "",
+    })),
+  };
+}
+
+function layoutOf(campaign: EmailCampaignRow): EmailCampaignLayout {
+  const version = campaign.versions.en ?? campaign.versions.fr;
+  return version?.content.layout ?? "standard";
+}
 
 function paragraphsOf(text: string): string[] {
   return text
@@ -475,16 +516,39 @@ function ImageUrlField({
   );
 }
 
-export function CampaignComposer({ canSend }: { canSend: boolean }) {
+export function CampaignComposer({
+  canSend,
+  editing,
+}: {
+  canSend: boolean;
+  editing?: EmailCampaignRow;
+}) {
   const dict = useDict();
   const t = dict.emailCampaigns;
-  const [country, setCountry] = useState<EmailCampaignCountry | undefined>();
-  const [active, setActive] = useState<EmailCampaignLocale>("en");
-  const [layout, setLayout] = useState<EmailCampaignLayout>(DEFAULT_LAYOUT);
-  const [timing, setTiming] = useState<SendTiming>("now");
-  const [scheduleInput, setScheduleInput] = useState("");
-  const [drafts, setDrafts] =
-    useState<Record<EmailCampaignLocale, Draft>>(EMPTY_DRAFTS);
+  const router = useRouter();
+  const [country, setCountry] = useState<EmailCampaignCountry | undefined>(
+    editing?.audienceCountry ?? undefined,
+  );
+  const [active, setActive] = useState<EmailCampaignLocale>(
+    editing?.locales[0] ?? "en",
+  );
+  const [layout, setLayout] = useState<EmailCampaignLayout>(
+    editing ? layoutOf(editing) : DEFAULT_LAYOUT,
+  );
+  const [timing, setTiming] = useState<SendTiming>(editing ? "later" : "now");
+  const [scheduleInput, setScheduleInput] = useState(
+    editing?.scheduledAt
+      ? scheduleInputValue(new Date(editing.scheduledAt))
+      : "",
+  );
+  const [drafts, setDrafts] = useState<Record<EmailCampaignLocale, Draft>>(
+    editing
+      ? {
+          en: toDraft(editing.versions.en),
+          fr: toDraft(editing.versions.fr),
+        }
+      : EMPTY_DRAFTS,
+  );
   const [audienceState, setAudienceState] = useState<{
     key: string;
     counts: EmailCampaignAudience;
@@ -667,6 +731,23 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
     const versions: EmailCampaignVersions = {};
     for (const locale of included) {
       versions[locale] = toVersion(drafts[locale], sizes, layout);
+    }
+    if (editing) {
+      if (!scheduledAt) {
+        return false;
+      }
+      const saved = await updateEmailCampaignAction(editing.id, {
+        country,
+        versions,
+        scheduledAt: scheduledAt.toISOString(),
+      });
+      if (saved.ok) {
+        toast.success(t.savedToast);
+        router.push(`/email-campaigns/${editing.id}`);
+        return true;
+      }
+      toast.error(describeApiError(dict, saved.error));
+      return false;
     }
     const result = await sendEmailCampaignAction({
       country,
@@ -1130,19 +1211,21 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
               <Separator />
               <section className="flex flex-col gap-3">
                 <h3 className="text-sm font-semibold">{t.scheduleTitle}</h3>
-                <Segmented>
-                  {(["now", "later"] as const).map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={segmentClassName(timing === value)}
-                      aria-pressed={timing === value}
-                      onClick={() => setTiming(value)}
-                    >
-                      {value === "now" ? t.sendNow : t.sendLater}
-                    </button>
-                  ))}
-                </Segmented>
+                {editing ? null : (
+                  <Segmented>
+                    {(["now", "later"] as const).map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={segmentClassName(timing === value)}
+                        aria-pressed={timing === value}
+                        onClick={() => setTiming(value)}
+                      >
+                        {value === "now" ? t.sendNow : t.sendLater}
+                      </button>
+                    ))}
+                  </Segmented>
+                )}
                 {timing === "later" ? (
                   <div className="flex flex-col gap-2 sm:max-w-xs">
                     <Label htmlFor="campaign-schedule-at">{t.scheduleAt}</Label>
@@ -1185,15 +1268,22 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
                   <Button disabled={!canSubmit}>
                     {!total
                       ? t.sendDisabled
-                      : scheduledAt
-                        ? t.schedule(format(total))
-                        : t.send(format(total))}
+                      : editing
+                        ? t.saveChanges
+                        : scheduledAt
+                          ? t.schedule(format(total))
+                          : t.send(format(total))}
                   </Button>
                 }
                 title={
-                  scheduledAt
-                    ? t.confirmScheduleTitle(format(total ?? 0), scheduledLabel)
-                    : t.confirmTitle(format(total ?? 0))
+                  editing
+                    ? t.saveConfirmTitle(scheduledLabel)
+                    : scheduledAt
+                      ? t.confirmScheduleTitle(
+                          format(total ?? 0),
+                          scheduledLabel,
+                        )
+                      : t.confirmTitle(format(total ?? 0))
                 }
                 description={
                   <>
@@ -1204,12 +1294,20 @@ export function CampaignComposer({ canSend }: { canSend: boolean }) {
                         )
                       : null}
                     .{" "}
-                    {scheduledAt
-                      ? t.confirmScheduleDescription
-                      : t.confirmDescription}
+                    {editing
+                      ? t.saveConfirmDescription
+                      : scheduledAt
+                        ? t.confirmScheduleDescription
+                        : t.confirmDescription}
                   </>
                 }
-                confirmLabel={scheduledAt ? t.confirmSchedule : t.confirmSend}
+                confirmLabel={
+                  editing
+                    ? t.saveChanges
+                    : scheduledAt
+                      ? t.confirmSchedule
+                      : t.confirmSend
+                }
                 pendingLabel={t.sending}
                 destructive={!scheduledAt}
                 onConfirm={handleSend}
