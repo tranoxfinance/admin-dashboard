@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CampaignStatusBadge } from "../campaign-status-badge";
 import { CancelCampaignButton } from "./cancel-campaign-button";
+import { SendNowButton } from "./send-now-button";
 
 const LOCALES: EmailCampaignLocale[] = ["en", "fr"];
 const UUID_PATTERN =
@@ -106,7 +107,24 @@ export default async function EmailCampaignPage({
           }
           actions={
             canSend && campaign.status === "scheduled" ? (
-              <CancelCampaignButton campaignId={campaign.id} />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  nativeButton={false}
+                  render={
+                    <Link href={`/email-campaigns/${campaign.id}/edit`} />
+                  }
+                >
+                  {t.editCampaign}
+                </Button>
+                <SendNowButton
+                  campaignId={campaign.id}
+                  recipients={campaign.recipientCount.toLocaleString(
+                    dict.common.dateLocale,
+                  )}
+                />
+                <CancelCampaignButton campaignId={campaign.id} />
+              </div>
             ) : null
           }
         />
